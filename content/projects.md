@@ -5,10 +5,21 @@ title = "Related projects"
 ## Newsgroups and hierarchies
 
 Browse the [Usenet Hierarchy Directory](https://usenet.blueworldhosting.com/hierarchies/)
-to look up newsgroups and see which hierarchies are managed. The
+to look up newsgroups and see which hierarchies are managed. Julien Élie
+created the original directory. The
 [Usenet Hierarchies project](https://github.com/InterNetNews/usenet-hierarchies)
 also makes this information available through the Netnews Administration
 System (NAS) protocol.
+
+* Julien Élie’s [usenet-signcontrol](https://github.com/Julien-Elie/usenet-signcontrol)
+  lets hierarchy administrators prepare and sign `newgroup`, `rmgroup` and
+  `checkgroups` control articles.
+* Russ Allbery’s [control-archive](https://github.com/rra/control-archive)
+  archives control articles, exports newsgroup lists and generates
+  [control.ctl(5)](../docs/latest/man/control.ctl.5/) files for INN.
+
+See [hierarchy administration](../usenet/#hierarchy-administration) for how
+these articles affect the groups on a news server.
 
 ## Filtering
 

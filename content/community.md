@@ -21,7 +21,8 @@ Describe the hierarchies you carry and the feeds you can offer in return.
   carries release announcements from the maintainers.
 * [inn-workers](https://lists.isc.org/mailman/listinfo/inn-workers)
   is the list for development, patches, and bug reports. Subscribe before
-  posting.
+  posting. Browse the [inn-workers archives](https://lists.isc.org/pipermail/inn-workers/)
+  for past discussions.
 
 See [Development](../development/) for bug reports and patches. Please
 [report security problems privately](../security/).
