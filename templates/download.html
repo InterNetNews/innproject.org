@@ -7,7 +7,9 @@
   <p class="actions"><a class="button" href="{{ tarball | safe }}">inn-{{ latest }}.tar.gz</a>
     <a href="{{ tarball | safe }}.asc">PGP signature</a></p>
   <p>Read the <a href="{{ release | safe }}install/">installation instructions</a>.
-    If you are upgrading, check the <a href="{{ release | safe }}news/">release notes</a> first.</p>
+    For an existing server, check the <a href="{{ docs | safe }}#support">supported versions</a>
+    and read the <a href="{{ root | safe }}upgrade/">upgrade guide</a> and
+    <a href="{{ release | safe }}news/">release notes</a> first.</p>
   {{ page.content | safe }}
 </article>
 {% endblock %}

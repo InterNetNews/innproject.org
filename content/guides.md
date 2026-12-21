@@ -16,7 +16,8 @@ directory. The third checks [inn.conf(5)](../docs/latest/man/inn.conf.5/).
 Use the version number to choose the corresponding [manuals](../docs/).
 
 For a new installation, start with the [checklist](../docs/latest/checklist/).
-Package installations can skip the compilation steps.
+Package installations can skip the compilation steps. For an existing
+server, follow the [upgrade guide](../upgrade/).
 
 ## Follow an article through the server
 

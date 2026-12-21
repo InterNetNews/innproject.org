@@ -73,6 +73,7 @@ my %announcements = map { $_->{version} => $_ } @{ read_data('news') };
 my $latest = $versions->{releases}[0];
 my @editions = (@{ $versions->{releases} }, 'stable', 'current');
 my (%files, %commit, %pages);
+my (%upgrades, %included_upgrades);
 my $pid = open2(my $out, my $in, @git, 'cat-file', '--batch');
 
 sub blob {
@@ -389,8 +390,17 @@ sub edition {
         my @toc;
 
         while ($html =~ m{<h2\b[^>]* id="([^"]+)"[^>]*>(.*?)</h2>}gs) {
-            push @toc,
-              qq{<a href="#$1">} . encode_entities(plain($2)) . '</a>';
+            my ($id, $title) = ($1, plain($2));
+            push @toc, qq{<a href="#$id">} . encode_entities($title) . '</a>';
+            # NEWS is cumulative. Prefer released instructions to drafts
+            # shared by both snapshot branches. List older steps first.
+            if ($key eq 'news'
+                && $title =~ /^Upgrading (?:from|to) /
+                && ($v eq $latest || $v eq 'stable' || $v eq 'current')
+                && !$included_upgrades{$title}++)
+            {
+                unshift @{ $upgrades{$v} }, { id => $id, title => $title };
+            }
         }
         if (@toc > 1) {
             my $open = $key eq 'faq' ? ' open' : '';
@@ -427,6 +437,8 @@ for my $v (keys %announcements) {
 }
 support_table();
 edition($_) for @editions;
+die "No upgrade sections in INN $latest NEWS\n" unless $upgrades{$latest};
+write_file('data/html/upgrades.json', $json->encode(\%upgrades));
 close $in;
 waitpid $pid, 0;
 die "git cat-file failed" if $?;
