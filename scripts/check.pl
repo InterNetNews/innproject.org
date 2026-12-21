@@ -1,0 +1,78 @@
+#!/usr/bin/env perl
+# Check the actual deployment tree, including generated aliases and fragments.
+use strict;
+use warnings;
+use File::Find;
+use HTML::Parser;
+use JSON::PP;
+use URI;
+use URI::Escape qw(uri_unescape);
+
+my $base = shift or die "Usage: $0 BASE_URL\n";
+$base =~ s{/?$}{/};
+my $host = URI->new($base)->host;
+my (%targets, %seen, %bad);
+my ($count, $links);
+
+sub check {
+    my ($file, $ref) = @_;
+    my $url = URI->new_abs($ref, $base . $file);
+    return unless $url->scheme =~ /^https?$/ && $url->host eq $host;
+    $links++;
+    my $id = uri_unescape($url->fragment // '');
+    $url->fragment(undef);
+    $url->query(undef);
+    my $path = uri_unescape($url->as_string);
+
+    if ($path !~ s{^\Q$base\E}{}) {
+        $bad{"$file links outside the site to $ref"} = 1;
+        return;
+    }
+    $path .= 'index.html' if $path eq '' || $path =~ m{/$};
+    $targets{$path}{$id} //= $file;
+}
+
+sub inspect {
+    return unless -f $_ && /\.html$/;
+    (my $file = $_) =~ s{^public/}{};
+    $count++;
+    my $parser = HTML::Parser->new(api_version => 3);
+    $parser->handler(
+        start => sub {
+            my ($attr) = @_;
+            $seen{$file}{ $attr->{id} } = 1 if defined $attr->{id};
+            for my $field (qw(href src data-index data-edition)) {
+                check($file, $attr->{$field}) if defined $attr->{$field};
+            }
+        },
+        'attr',
+    );
+    $parser->parse_file($_) or die "Cannot parse $_: $!";
+}
+find({ wanted => \&inspect, no_chdir => 1 }, 'public');
+
+for my $file (glob 'public/search/*.json') {
+    my ($v) = $file =~ m{/([^/]+)\.json$};
+    open my $in, '<', $file or die "$file: $!";
+    my $entries = decode_json(do { local $/; <$in> });
+    die "Empty $file" unless @$entries;
+    for my $entry (@$entries) {
+        die "Empty document in $file" unless length $entry->[2];
+        check("docs/$v/index.html", $entry->[1]);
+        for my $term (@{ $entry->[3] }) {
+            check("docs/$v/index.html", "$entry->[1]#$term");
+        }
+    }
+}
+for my $path (sort keys %targets) {
+    for my $id (sort keys %{ $targets{$path} }) {
+        my $source = $targets{$path}{$id};
+        if (!-s "public/$path") {
+            $bad{"$source links to missing $path"} = 1;
+        } elsif ($id ne '' && !$seen{$path}{$id}) {
+            $bad{"$source links to missing $path#$id"} = 1;
+        }
+    }
+}
+print "Checked $links internal links on $count HTML pages.\n";
+die join("\n", sort keys %bad) . "\n" if %bad;

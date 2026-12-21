@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="prose">
+<h1>Project news</h1>
+<p>Subscribe to <a href="https://lists.isc.org/mailman/listinfo/inn-announce">inn-announce</a> for release announcements.</p>
+{% include "news-list.html" %}
+<h2>Release notes</h2>
+{% include "releases.html" %}
+</article>
+{% endblock %}

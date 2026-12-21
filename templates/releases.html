@@ -1,0 +1,6 @@
+<ul class="archive">
+{% for ver in versions.releases %}
+  {% set parts = ver | split(pat=".") %}
+  <li><a href="{{ docs | safe }}{{ ver }}/{% if page.slug == 'news' %}news/{% endif %}">{{ ver }}</a></li>
+  {% if parts | length < 3 or parts[2] == "0" %}</ul>{% if not loop.last %}<ul class="archive">{% endif %}{% endif %}
+{% endfor %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Documentation</h1>
+{% set version = latest %}
+{% include "search.html" %}
+<div class="columns">
+  <section>
+    <h2>Latest release</h2>
+    <p><a href="{{ release | safe }}">INN {{ latest }} manuals and guides</a></p>
+    <ul>
+      <li><a href="{{ release | safe }}checklist/">Installation checklist</a></li>
+      <li><a href="{{ release | safe }}install/">Installation and configuration</a></li>
+      <li><a href="{{ release | safe }}man/inn.conf.5/">inn.conf(5)</a></li>
+      <li><a href="{{ release | safe }}man/innd.8/">innd(8)</a> and <a href="{{ release | safe }}man/nnrpd.8/">nnrpd(8)</a></li>
+      <li><a href="{{ release | safe }}news/">Release notes and upgrade instructions</a></li>
+    </ul>
+    <a href="{{ root | safe }}guides/">Administrator’s guide</a>
+  </section>
+  <section>
+    <h2>Git snapshots</h2>
+    <p>These manuals track changes between releases. Some features may be unavailable in a packaged version.</p>
+    <dl class="directory">
+      <dt><a href="stable/">STABLE ({{ versions.stable }})</a></dt>
+      <dd>The maintenance branch for the stable series.</dd>
+      <dt><a href="current/">CURRENT ({{ versions.current }})</a></dt>
+      <dd>Development of the next major release.</dd>
+    </dl>
+  </section>
+</div>
+<h2 id="archive">Release archive</h2>
+<p>Choose the version installed on your server. Each edition has its own search index.</p>
+{% include "releases.html" %}
+{% endblock %}

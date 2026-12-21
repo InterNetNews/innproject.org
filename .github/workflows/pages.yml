@@ -1,0 +1,89 @@
+name: Website
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '43 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      publish: ${{ steps.revisions.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: website
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: InterNetNews/inn
+          path: inn
+          fetch-depth: 0
+          persist-credentials: false
+      - id: pages
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Check for new INN revisions
+        id: revisions
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          git -C website rev-parse HEAD > revisions.txt
+          for branch in $(jq -r '.stable, .current' website/data/versions.json); do
+            git -C inn rev-parse "refs/remotes/origin/$branch" >> revisions.txt
+          done
+          if [ "$GITHUB_EVENT_NAME" = schedule ] &&
+             curl -fsSL --max-time 20 "$BASE_URL/revisions.txt" | cmp -s - revisions.txt; then
+            echo "The deployed revisions are current."
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install the documentation tools
+        if: steps.revisions.outputs.publish
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mandoc libhtml-parser-perl liburi-perl
+          curl -fsSL --retry 3 -o zola.tar.gz https://github.com/getzola/zola/releases/download/v0.23.6/zola-v0.23.6-x86_64-unknown-linux-gnu.tar.gz
+          echo '8f5132b3522412d04e395e0b25f6d68613ad272a873e54a2b3ebf664873024a4  zola.tar.gz' | sha256sum -c -
+          tar -xzf zola.tar.gz zola
+      - name: Build the site and check internal links
+        if: steps.revisions.outputs.publish
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url || 'https://internetnews.github.io/innproject.org' }}
+        run: |
+          make -C website check ZOLA=../zola BASE_URL="$BASE_URL"
+          cp revisions.txt website/public/
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: steps.revisions.outputs.publish && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: website/public
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.publish && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+{% set tarball = "https://downloads.isc.org/isc/inn/inn-" ~ latest ~ ".tar.gz" %}
+<article class="prose">
+  <h1>Download INN {{ latest }}</h1>
+  <p>The project distributes INN as source code. Internet Systems Consortium hosts the official releases.</p>
+  <p class="actions"><a class="button" href="{{ tarball | safe }}">inn-{{ latest }}.tar.gz</a>
+    <a href="{{ tarball | safe }}.asc">PGP signature</a></p>
+  <p>Read the <a href="{{ release | safe }}install/">installation instructions</a>.
+    If you are upgrading, check the <a href="{{ release | safe }}news/">release notes</a> first.</p>
+  {{ page.content | safe }}
+</article>
+{% endblock %}

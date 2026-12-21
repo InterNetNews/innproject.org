@@ -1,0 +1,304 @@
+#!/usr/bin/env perl
+# Read INN documentation directly from Git, without checking out or executing
+# any of the old distributions. Zola supplies the layout for every edition.
+use strict;
+use warnings;
+use utf8;
+use Encode qw(decode FB_CROAK);
+use File::Path qw(make_path remove_tree);
+use File::Temp qw(tempfile);
+use HTML::Entities qw(encode_entities decode_entities);
+use IPC::Open2;
+use JSON::PP;
+use Pod::Simple::XHTML;
+
+my ($repo, $remote) = @ARGV;
+die "Usage: $0 INN_CHECKOUT REMOTE\n" unless defined $remote;
+my @git = ('git', '-C', $repo);
+my $json = JSON::PP->new->canonical->allow_nonref;
+my %guides = (
+    readme          => 'Overview', install => 'Installation',
+    checklist       => 'Installation checklist',
+    faq             => 'Frequently asked questions', news => 'Release notes',
+    'external-auth' => 'External authentication',
+    'hook-perl'     => 'Perl hooks',
+    'hook-python'   => 'Python hooks', hacking => 'Developer guide',
+    license         => 'License', contributors => 'Contributors',
+);
+my %sections = (
+    1     => 'User commands', 3 => 'Library functions', '3z' => 'DBZ library',
+    '3pm' => 'Perl modules',
+    5     => 'Configuration and file formats', 8 => 'Server administration',
+);
+my %embedded = (
+    delayer => 'backends/delayer.in', 'send-uucp' => 'backends/send-uucp.in',
+    'perl-nocem'         => 'control/perl-nocem.in',
+    pgpverify            => 'control/pgpverify.in',
+    mailpost             => 'frontends/mailpost.in',
+    INN__Config          => 'perl/INN/Config.pm.in',
+    INN__Utils__Shlock   => 'perl/INN/Utils/Shlock.pm.in',
+    INN__ovsqlite_client => 'perl/INN/ovsqlite_client.pm',
+);
+
+sub capture {
+    open my $in, '-|', @_ or die "Cannot start @_: $!";
+    my $text = do { local $/; <$in> };
+    close $in or die "Failed: @_\n";
+    return $text;
+}
+
+sub write_file {
+    my ($file, $text) = @_;
+    open my $out, '>:encoding(UTF-8)', $file or die "$file: $!";
+    print {$out} $text;
+    close $out or die "$file: $!";
+}
+
+sub as_text {
+    my ($bytes) = @_;
+    # Several early releases used Latin-1 without a declaration.
+    return
+      eval { decode('UTF-8', $bytes, FB_CROAK | Encode::LEAVE_SRC) }
+      // decode('ISO-8859-1', $bytes);
+}
+
+open my $config, '<', 'data/versions.json' or die $!;
+my $versions = decode_json(do { local $/; <$config> });
+my $latest = $versions->{releases}[0];
+my @editions = (@{ $versions->{releases} }, 'stable', 'current');
+my (%files, %commit, %pages);
+my $pid = open2(my $out, my $in, @git, 'cat-file', '--batch');
+
+sub blob {
+    my ($v, $path) = @_;
+    print {$in} "$files{$v}{$path}\n";
+    my $header = <$out>;
+    die "Missing $v $path" unless $header =~ / blob (\d+)$/;
+    my $size = $1;
+    read($out, my $bytes, $size) == $size or die "Short read: $path";
+    <$out>;    # terminating newline
+    return $bytes;
+}
+
+sub inventory {
+    my ($v) = @_;
+    my $ref
+      = exists $versions->{$v}
+      ? "refs/remotes/$remote/$versions->{$v}"
+      : "refs/tags/$v";
+    chomp($commit{$v}
+        = capture(@git, 'rev-parse', '--verify', "$ref^{commit}"));
+    my $tree = capture(@git, 'ls-tree', '-r', $commit{$v});
+    while ($tree =~ /^100\d+ blob (\w+)\t(.+)$/mg) {
+        $files{$v}{$2} = $1;
+    }
+    my $file = $files{$v};
+    my $docs = $pages{$v} = {};
+    for my $name (
+        qw(
+            README INSTALL NEWS CHANGES HACKING LICENSE COPYRIGHT
+            CONTRIBUTORS doc/FAQ
+        )
+    ) {
+        next unless $file->{$name};
+        (my $key = lc $name) =~ s{^doc/}{};
+        $key = 'license' if $key eq 'copyright';
+        $key = 'news' if $key eq 'changes';
+        $docs->{$key} //= $name;
+    }
+
+    # The section number comes from the build rules for this revision.
+    # Some trees contain both a generated roff file and its original POD.
+    my %section;
+    for my $rules ('doc/man/Makefile', 'doc/pod/Makefile', 'doc/documents.am')
+    {
+        next unless $file->{$rules};
+        my $text = blob($v, $rules);
+        $text =~ s/\\\n/ /g;
+        while (
+            $text
+            =~ /^(?:SEC\w+|MAN\w+|pod_man\d+|embedded_manuals)\s*=\s*(.+)$/mg
+        ) {
+            my $list = $1;
+            while (
+                $list
+                =~ m{(?:^|\s)(?:(?:doc|\.\.)/man/)?([\w.-]+)\.([1358](?:pm|z)?)\b}g
+            ) {
+                $section{$1} = $2;
+            }
+        }
+    }
+    for my $path (sort keys %$file) {
+        next unless $path =~ m{^doc/(?:man/)?([\w.-]+)\.([1358](?:pm|z)?)$};
+        $docs->{"man/$1.$2"} = $path;
+        $section{$1} //= $2;
+    }
+    $docs->{'man/dbz.3z'} = 'dbz/dbz.3z' if $file->{'dbz/dbz.3z'};
+    for my $name (sort keys %embedded) {
+        my $path = $embedded{$name};
+        next unless $section{$name} && $file->{$path};
+        next unless blob($v, $path) =~ /^=head1 NAME/m;
+        $docs->{"man/$name.$section{$name}"} = $path;
+    }
+    for my $path (sort keys %$file) {
+        next unless $path =~ m{^(?:doc/pod/([\w.-]+)|(readme))\.pod$};
+        my $name = $1 // $2;
+        my $key = $name;
+        if (!$guides{$name}) {
+            die "Unknown manual section: $v $path\n" unless $section{$name};
+            $key = "man/$name.$section{$name}";
+        }
+        $docs->{$key} = $path;
+    }
+    die "Missing manuals for $v"
+      unless $docs->{'man/innd.8'} && $docs->{'man/inn.conf.5'};
+}
+
+sub title {
+    my ($key) = @_;
+    return $guides{$key} if exists $guides{$key};
+    $key =~ s{^man/}{};
+    $key =~ s/__/::/g;
+    $key =~ s/\.([1358](?:pm|z)?)$/($1)/;
+    return $key;
+}
+
+sub render {
+    my ($v, $key) = @_;
+    my $path = $pages{$v}{$key};
+    my $bytes = blob($v, $path);
+    my $html = '';
+    if ($path =~ /\.(?:[1358]|3z)$/) {
+        my ($tmp, $filename) = tempfile(UNLINK => 1);
+        print {$tmp} $bytes;
+        close $tmp or die $!;
+        $html = as_text(capture('mandoc', '-Thtml', '-Ofragment', $filename));
+        $html =~ s{^.*?<main\b[^>]*>|</main>.*$}{}gs;
+        # Older versions of mandoc use div and table wrappers.
+        $html =~ s{<table class="(?:head|foot)">.*?</table>}{}gs;
+    } elsif ($path =~ /\.(?:pod|in|pm)$/) {
+        my $pod = Pod::Simple::XHTML->new;
+        $pod->html_header('');
+        $pod->html_footer('');
+        $pod->html_h_level(2);
+        $pod->anchor_items(1);
+        # Recover from unclosed lists and numeric terms in older manuals.
+        $pod->no_errata_section(1) if $v =~ /^2\.[345]\./;
+        $pod->output_string(\$html);
+        $pod->parse_string_document($bytes);
+    } else {
+        return
+          '<pre class="plain">'
+          . encode_entities(as_text($bytes))
+          . '</pre>';
+    }
+    die "Empty manual: $v $path" unless $html =~ /\S/;
+
+    # Fix stale section names and cross-document references in the archive.
+    if ($v =~ /^2\.[34]\./ && $key eq 'install') {
+        $html
+          =~ s/#Creating-the-Article-Spool"/#Creating-the-Article-Spool-CNFS-only"/g;
+        $html
+          =~ s/#Processing-Control-Messages"/#Processing-Newsgroup-Control-Messages"/g;
+    }
+    if ($v =~ /^2\.4\./ && $key eq 'news') {
+        $html =~ s{href="#CANCEL-FEEDS"}{href="../man/innd.8/#CANCEL-FEEDS"}g;
+        $html
+          =~ s{href="#(Changes-to-Perl-Authentication[^"]+)"}{href="../hook-perl/#$1"}g;
+        $html
+          =~ s{href="#(Changes-to-Python-Authentication[^"]+)"}{href="../hook-python/#\U$1\E"}g;
+    }
+
+    # INN generally spells man references as plain text. Only link pages
+    # present in this edition, and leave examples and existing links alone.
+    my $prefix = $key =~ m{^man/} ? '../' : '../man/';
+    $html
+      =~ s{(?:<pre\b.*?</pre>|<code\b.*?</code>|<a\b.*?</a>|<[^>]+>)(*SKIP)(*F)|(?<![\w.-])([\w.-]+)\(([1358](?:pm|z)?)\)}{
+        exists $pages{$v}{"man/$1.$2"} ? qq{<a href="$prefix$1.$2/">$1($2)</a>} : "$1($2)"
+    }gse;
+    return $html;
+}
+
+sub plain {
+    my ($html) = @_;
+    $html =~ s/<[^>]*>/ /g;
+    $html = decode_entities($html);
+    $html =~ s/\s+/ /g;
+    $html =~ s/^ | $//g;
+    return $html;
+}
+
+sub page {
+    my ($v, $key, $name, $html) = @_;
+    my $url = "docs/$v/" . ($key ? "$key/" : '');
+    (my $id = $url) =~ s{/}{-}g;
+    my $file = "data/html/$id.html";
+    write_file($file, $html);
+    my @aliases;
+    push @aliases, $url =~ s{^docs/[^/]+/}{docs/latest/}r if $v eq $latest;
+    push @aliases, $url =~ s{^docs/2\.2/}{docs/2.2.0/}r if $v eq '2.2';
+    my @other = grep { $_ ne $v && (!$key || $pages{$_}{$key}) } @editions;
+    my %meta = (
+        body   => $file, version => $v, other => \@other,
+        suffix => $key ? "$key/" : '',
+        source => $key
+        ? "blob/$commit{$v}/$pages{$v}{$key}"
+        : "tree/$commit{$v}",
+    );
+    my $md = "+++\ntemplate = \"manual.html\"\npath = \"$url\"\n";
+    $md .= 'title = ' . $json->encode($name) . "\n";
+    $md .= 'aliases = ' . $json->encode(\@aliases) . "\n[extra]\n";
+    $md .= "$_ = " . $json->encode($meta{$_}) . "\n" for sort keys %meta;
+    write_file("content/reference/$id.md", $md . "+++\n");
+}
+
+sub edition {
+    my ($v) = @_;
+    my (%lists, @search);
+    for my $key (sort keys %{ $pages{$v} }) {
+        my $html = render($v, $key);
+        my $name = title($key);
+        my $section = $key =~ m{^man/.*\.([1358](?:pm|z)?)$} ? $1 : 'guide';
+        my $link = qq{<a href="$key/">$name</a>};
+        $lists{$section} .= "<li>$link</li>\n";
+        my $text = plain($html);
+        my @terms = $html =~ /<dt id="([\w.-]+)">/g;
+        push @search, [$name, "$key/", $text, \@terms];
+        my @toc;
+
+        while ($html =~ m{<h2\b[^>]* id="([^"]+)"[^>]*>(.*?)</h2>}gs) {
+            push @toc,
+              qq{<a href="#$1">} . encode_entities(plain($2)) . '</a>';
+        }
+        if (@toc > 1) {
+            $html
+              = '<details class="toc"><summary>Contents</summary>'
+              . join(' ', @toc)
+              . '</details>'
+              . $html;
+        }
+        $html
+          =~ s{(<dt id="([^"]+)">)(.*?)(</dt>)}{$1$3 <a class="anchor" href="#$2" aria-label="Permalink">#</a>$4}gs;
+        page($v, $key, $name, $html);
+    }
+    my $index
+      = "<h2>Guides and project files</h2><ul class=\"names\">$lists{guide}</ul>";
+    for my $sec (sort keys %sections) {
+        next unless $lists{$sec};
+        $index
+          .= qq{<h2 id="man$sec">$sections{$sec} ($sec)</h2><ul class="names">$lists{$sec}</ul>};
+    }
+    page($v, '', "INN $v", $index);
+    write_file("static/search/$v.json", $json->encode(\@search));
+    printf "%-8s %3d documents  %.12s\n", $v, scalar @search, $commit{$v};
+}
+
+inventory($_) for @editions;
+for my $dir ('data/html', 'content/reference', 'static/search') {
+    remove_tree($dir);
+    make_path($dir);
+}
+edition($_) for @editions;
+close $in;
+waitpid $pid, 0;
+die "git cat-file failed" if $?;

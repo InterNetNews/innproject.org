@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}InterNetNews — The Usenet news server{% endblock %}
+{% block content %}
+<section class="intro">
+  <div>
+    <h1>The Usenet news server</h1>
+    <p>InterNetNews (INN) is a free, open source news server for Unix systems. It stores articles, exchanges feeds with other servers, and serves readers over NNTP.</p>
+    <div class="actions">
+      <a class="button" href="{{ root | safe }}download/"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 1v12m-5-5 5 5 5-5M2 13v5h16v-5"/></svg> Download INN {{ latest }}</a>
+      <a href="{{ release | safe }}news/">Release notes</a>
+    </div>
+  </div>
+  <img alt="" src="{{ root | safe }}terminal.svg" width="440" height="280">
+</section>
+<div class="columns">
+  <section>
+    <h2>Documentation</h2>
+    <dl class="directory">
+      <dt><a href="{{ release | safe }}checklist/">Installation checklist</a></dt>
+      <dd>Set up a server from a package or from source.</dd>
+      <dt><a href="{{ release | safe }}install/">Installation and configuration</a></dt>
+      <dd>Choose storage, configure feeds, and grant reader access.</dd>
+      <dt><a href="{{ release | safe }}">Manual pages</a></dt>
+      <dd>Look up commands, configuration files, and libraries.</dd>
+      <dt><a href="{{ release | safe }}faq/">Frequently asked questions</a></dt>
+      <dd>Find answers to common administration questions.</dd>
+    </dl>
+    <a class="more" href="{{ docs | safe }}">All documentation and versions →</a>
+  </section>
+  <section>
+    <h2>Project news</h2>
+    {% include "news-list.html" %}
+    <a class="more" href="{{ root | safe }}news/">Release history →</a>
+  </section>
+</div>
+<div class="resources">
+  <a href="{{ root | safe }}guides/">Administrator’s guide</a>
+  <a href="{{ root | safe }}projects/">Related projects</a>
+  <a href="{{ root | safe }}usenet/">Usenet and standards</a>
+  <a href="{{ root | safe }}development/">Contributing to INN</a>
+</div>
+{% endblock %}

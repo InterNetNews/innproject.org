@@ -1,0 +1,8 @@
+<form role="search" hidden data-index="{{ root | safe }}search/{{ version }}.json" data-edition="{{ docs | safe }}{{ version }}/">
+  <label for="query">Search INN {{ version }} documentation</label>
+  <div><input type="search" id="query" name="q" placeholder="Manual, parameter or phrase" required>
+  <button class="button">Search</button></div>
+  <span role="status"></span>
+  <ol class="results"></ol>
+</form>
+<script src="{{ root | safe }}search.js" defer></script>

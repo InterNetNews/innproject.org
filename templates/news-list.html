@@ -1,0 +1,10 @@
+{% set news = load_data(path="data/news.json") %}
+<ol class="news">
+{% for item in news %}
+  <li>
+    <time datetime="{{ item.date }}">{{ item.date }}</time>
+    <div><a href="{{ docs | safe }}{{ item.version }}/news/">INN {{ item.version }} released</a>
+    <p>{{ item.summary }}</p></div>
+  </li>
+{% endfor %}
+</ol>

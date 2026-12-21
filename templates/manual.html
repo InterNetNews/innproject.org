@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }}{% if page.extra.suffix %} — INN {{ page.extra.version }}{% endif %} | InterNetNews{% endblock %}
+{% block content %}
+{% set version = page.extra.version %}
+{% set edition = docs ~ version ~ "/" %}
+<nav class="crumbs" aria-label="Documentation">
+  <a href="{{ docs | safe }}">Documentation</a> /
+  <a href="{{ edition | safe }}">INN {{ version }}</a>
+  {% if page.extra.suffix %} / {{ page.title }}{% endif %}
+  <a class="source" href="{{ repo | safe }}/{{ page.extra.source | safe }}">View source ↗</a>
+</nav>
+{% if version != latest %}
+<p class="notice">{% if version == "current" %}Development branch ({{ versions.current }}). These features may change before release.{% elif version == "stable" %}Maintenance branch ({{ versions.stable }}). Includes changes since the last release.{% else %}Archived documentation for INN {{ version }}.{% endif %}
+  <a href="{{ release | safe }}{% if latest in page.extra.other %}{{ page.extra.suffix | safe }}{% endif %}">Latest release ({{ latest }})</a>
+</p>
+{% endif %}
+{% if page.extra.other %}
+<details class="editions"><summary>Other versions</summary>
+{% for ver in page.extra.other %}<a href="{{ docs | safe }}{{ ver }}/{{ page.extra.suffix | safe }}">{{ ver }}</a> {% endfor %}
+</details>
+{% endif %}
+<h1>{{ page.title }}{% if not page.extra.suffix %} documentation{% endif %}</h1>
+{% if not page.extra.suffix %}{% include "search.html" %}{% endif %}
+<article class="{% if page.extra.suffix %}manual{% else %}catalogue{% endif %}">
+{{ load_data(path=page.extra.body, format="plain") | safe }}
+</article>
+<p><a href="#main">Back to top ↑</a></p>
+{% endblock %}

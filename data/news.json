@@ -1,0 +1,17 @@
+[
+  {
+    "version": "2.7.4",
+    "date": "2026-06-22",
+    "summary": "Faster article expiration on large spools and new tuning options for SQLite overview storage."
+  },
+  {
+    "version": "2.7.3",
+    "date": "2025-05-09",
+    "summary": "The actsyncd utility can now fetch a peer’s active file over HTTP or HTTPS."
+  },
+  {
+    "version": "2.7.2",
+    "date": "2024-06-22",
+    "summary": "A new Perl module provides access to the SQLite overview server."
+  }
+]

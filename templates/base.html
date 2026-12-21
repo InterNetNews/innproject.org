@@ -1,0 +1,41 @@
+{% set root = get_url(path="", trailing_slash=true) %}
+{% set versions = load_data(path="data/versions.json") %}
+{% set latest = versions.releases | first %}
+{% set docs = root ~ "docs/" %}
+{% set release = docs ~ latest ~ "/" %}
+{% set repo = "https://github.com/InterNetNews/inn" %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% if page %}{{ page.title }} | {% endif %}InterNetNews{% endblock %}</title>
+  <meta name="description" content="{% if page and page.description %}{{ page.description }}{% else %}{{ config.description }}{% endif %}">
+  {% if current_url %}<link rel="canonical" href="{{ current_url | safe }}">{% endif %}
+  <link rel="icon" href="{{ root | safe }}inn.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ root | safe }}site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <a class="wordmark" href="{{ root | safe }}"><img src="{{ root | safe }}inn.svg" width="57" height="57" alt="">InterNetNews</a>
+  <nav aria-label="Main">
+    {% for name in ["Download", "Documentation", "News", "Community", "About"] %}
+      {% set slug = name | lower | replace(from="documentation", to="docs") %}
+      {% set prefix = root ~ slug ~ "/" %}
+      <a href="{{ root | safe }}{{ slug }}/"{% if current_url and prefix in current_url %} aria-current="true"{% endif %}>{{ name }}</a>
+    {% endfor %}
+  </nav>
+</header>
+<main id="main">{% block content %}{% endblock %}</main>
+<footer>
+  <div><b>InterNetNews</b> &nbsp;·&nbsp; Supported by <a href="https://www.isc.org/">Internet Systems Consortium</a></div>
+  <nav aria-label="Project">
+    <a href="{{ root | safe }}development/">Development</a>
+    <a href="{{ root | safe }}security/">Security</a>
+    <a href="{{ release | safe }}license/">License</a>
+    <a href="{{ repo | safe }}">GitHub ↗</a>
+  </nav>
+</footer>
+</body>
+</html>

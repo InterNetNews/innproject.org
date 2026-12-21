@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 280" fill="none" stroke="#193954" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <pattern id="shade" width="4" height="4" patternUnits="userSpaceOnUse"><path stroke-width=".7" d="m0 4 4-4"/></pattern>
+    <pattern id="scan" width="4" height="3" patternUnits="userSpaceOnUse"><path stroke="#385673" stroke-width=".7" d="M0 0h4"/></pattern>
+    <pattern id="keys" width="11" height="8" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="9" height="6" rx="1" fill="#fff"/><path d="M2 5h8"/></pattern>
+    <g id="node" stroke="white" stroke-width="2" fill="#aa3326"><circle r="5"/></g>
+    <path id="case" d="m185 70 66-22q5-1 7 5l14 98q1 8-6 12l-70 33z"/>
+  </defs>
+  <!-- The globe and its great circles -->
+  <g transform="translate(291 120) rotate(21)" stroke="#66829a" stroke-width="1.1">
+    <circle r="103" fill="#fafbf9"/>
+    <ellipse rx="82" ry="103"/><ellipse rx="46" ry="103"/>
+    <path d="M0-103V103M-103 0H103M-97-35Q0-9 97-35M-80-65Q0-38 80-65M-49-91Q0-73 49-91M-97 35Q0 9 97 35M-80 65Q0 38 80 65M-49 91Q0 73 49 91"/>
+    <g stroke="#aa3326" stroke-width="1.7" stroke-dasharray="4 5">
+      <path d="M-120 94Q-47-116 85-56T105 4Q78-43 33-17T-26 100"/>
+      <path d="M-98 14Q12-113 92 45"/>
+    </g>
+    <use href="#node" x="85" y="-56"/><use href="#node" x="33" y="-17"/>
+    <use href="#node" x="-6" y="-54"/><use href="#node" x="92" y="45"/>
+    <use href="#node" x="105" y="4"/>
+  </g>
+  <!-- Cable, shadows and base -->
+  <g stroke-width="1.3">
+    <path d="M249 175c43 12 62 8 78 23s-2 25-23 23c-38-3-49 8-28 17 14 6 49 7 66 3" stroke-width="3"/>
+    <path d="m36 229 223-38 96 31-151 45z" stroke="none" fill="url(#shade)"/>
+    <path d="m97 186 10 23 94 18 57-31-6-28" fill="#fffdf5"/>
+    <path d="m103 192 96 18 52-27M106 204l95 18 56-30"/>
+    <path d="m199 210 2 16 57-30-6-27z" fill="url(#shade)"/>
+  </g>
+  <!-- Housing and ventilation slots -->
+  <g stroke-width="2">
+    <path d="m48 58 77-20 129 10-62 30z" fill="#fffdf5"/>
+    <path d="m65 58 64-17 114 9" stroke-width="1"/>
+    <use href="#case" fill="#e1e7e5"/><use href="#case" fill="url(#shade)"/>
+    <path d="m204 78 44-16 1 8-44 16zm2 15 44-17 1 8-44 17zm2 15 44-18 1 8-44 18zm2 15 44-19 1 8-44 19z" fill="#193954"/>
+    <path d="m229 73 5 49m-14-46 5 49m13-56 5 49" stroke="#f8f7ee" stroke-width="2"/>
+    <path d="m207 153 53-25 3 23-54 27z" fill="#fffdf5" stroke-width="1.2"/>
+    <path d="m212 157 45-22m-44 27 45-22m-44 27 45-22" stroke-width="1"/>
+    <path d="M48 58q-8 0-7 8l9 101q1 8 9 10l133 23q9 1 8-9l-9-112q-1-9-9-10z" fill="#fffdf5"/>
+    <path d="M50 64 180 75q5 0 5 5l9 109q0 5-6 4L60 171q-5-1-5-6L47 69q0-5 3-5z" stroke-width="1"/>
+    <path d="M68 73q-14-1-13 14l5 55q1 12 13 14l96 15q14 1 13-13l-5-60q-1-14-15-15z" fill="#dce3e2"/>
+    <path d="M70 79q-11 0-10 11l5 50q1 10 11 12l91 14q11 1 10-11l-5-55q0-11-12-12z" fill="#142f49"/>
+    <path d="M70 79q-11 0-10 11l5 50q1 10 11 12l91 14q11 1 10-11l-5-55q0-11-12-12z" fill="url(#scan)" stroke-width="1"/>
+  </g>
+  <!-- Bitmap lettering on the phosphor display -->
+  <g transform="matrix(1 .12 .085 1 76 96)" stroke="none" fill="#e6f3eb">
+    <path d="M3 0h21v5h-7v20h7v5H3v-5h7V5H3zm26 0h6v5h4v5h4v5h4V0h6v30h-6v-5h-4v-5h-4v-5h-4v15h-6zm30 0h6v5h4v5h4v5h4V0h6v30h-6v-5h-4v-5h-4v-5h-4v15h-6z"/>
+    <path d="m5 36 4 4-4 4m8 0h9" stroke="#e6f3eb" stroke-width="2"/>
+  </g>
+  <path d="m65 162 24 4 1 5-24-4z" fill="#ab3023" stroke="none"/>
+  <path d="m147 177 14 2m-13 2 14 2" stroke-width="2"/>
+  <circle cx="176" cy="183" r="3.5" fill="#fff"/>
+  <!-- Keyboard and coiled lead -->
+  <g stroke-width="1.6">
+    <path d="M59 178q-27 6-13 24m-1-6q-12-3-9 4t9 1m-5 0q-11-4-9 3t9 0m-6 1q-10-5-8 3t8-1m-5 1q-10-4-7 4t9 0"/>
+    <path d="m27 225 55-24 144 28v11l-57 28-142-34z" fill="#fffdf5"/>
+    <path d="m27 225 142 32 57-28m-57 28v11m-140-37 138 31"/>
+    <path d="m171 258 54-27v9l-54 26z" fill="url(#shade)"/>
+    <g transform="matrix(.91 .19 -1.04 .45 83 205)" stroke-width="1.2">
+      <path d="M0 0h143v40H0z" fill="url(#keys)"/>
+      <path d="M22 33h65v6H22z" fill="#fffdf5"/>
+    </g>
+  </g>
+</svg>
