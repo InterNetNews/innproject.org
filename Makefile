@@ -3,7 +3,7 @@ INN_REMOTE ?= origin
 ZOLA ?= zola
 BASE_URL ?= https://innproject.org
 
-.PHONY: all docs build check serve
+.PHONY: all docs build check serve diagram
 all: check
 
 docs:
@@ -17,3 +17,7 @@ check: build
 
 serve: docs
 	$(ZOLA) serve
+
+# Only needed after editing the diagram. Normal builds use the saved SVG.
+diagram:
+	perl scripts/diagram.pl

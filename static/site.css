@@ -78,6 +78,16 @@ ul, ol { padding-left: 1.35em }
 time { padding-top: .21rem; color: var(--accent); font: .95rem/1.4 var(--mono) }
 .resources { margin-top: 1.7rem; flex-wrap: wrap; gap: .7rem 1rem }
 .prose, .manual { max-width: 48rem; margin-inline: auto; overflow-wrap: anywhere }
+.flow { margin: 1rem 0; padding: 1rem 0 .8rem; border-block: 1px solid var(--rule) }
+.flow svg { display: block; width: 100%; color: var(--ink); stroke: currentColor; stroke-width: .8; fill: none; font: 10pt "Times New Roman", Times, serif }
+.flow text, .flow polygon { fill: currentColor; stroke: none }
+.flow .daemon { font: bold 10pt "Courier New", Courier, monospace }
+.flow a { color: inherit; cursor: pointer }
+.flow rect, .flow ellipse { fill: var(--paper) }
+.flow a:hover, .flow a:focus { color: var(--accent) }
+.flow a:is(:hover, :focus) :is(rect, ellipse) { fill: var(--wash); stroke-width: 1.6 }
+.flow text a, .flow a > text:only-child { text-decoration: underline }
+.flow figcaption { margin-top: .8rem; color: var(--muted); font-size: 1rem }
 .prose .news { margin-top: 2rem }
 .crumbs { margin: 1.5rem 0 1rem; gap: .4rem; font-size: 1rem; color: var(--muted) }
 .source { margin-left: auto }
@@ -153,6 +163,12 @@ form [role=status]:not(:empty) { margin-top: .6rem }
     .support time { display: block; font-family: inherit; font-size: .8rem; white-space: nowrap; padding: .1rem 0 0 }
     .manual dd { margin-left: .65rem }
     h1, nav { overflow-wrap: anywhere }
+}
+@media (max-width: 35rem) {
+    .flow svg { stroke-width: 1.3 }
+    .flow svg, .flow .daemon { font-size: 20px }
+    .flow text:has(+ text) { transform: translateY(-1px) }
+    .flow text + text { transform: translateY(4px) }
 }
 @media (prefers-color-scheme: dark) {
     :root {

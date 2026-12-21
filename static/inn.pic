@@ -1,0 +1,33 @@
+.PS
+boxwid = 1.52
+boxht = .52
+arrowht = .10
+arrowwid = .055
+down
+
+P: ellipse wid 1.68 ht .54 "Sending peer"  # man/incoming.conf.5/
+arrow down .39
+I: box "\f[CB]innd\f[]" "receive and file"  # man/innd.8/
+F: box "Filter hooks" "Perl or Python" at I - (2.25,0)
+H: box "History" "Message-ID" at I + (2.25,0)  # man/history.5/
+line <-> from I.w to F.e
+line <-> from I.e to H.w
+
+S: box "Article spool" "storage.conf" at I - (0,1.32)  # man/storage.conf.5/
+O: box "Overview" "by newsgroup" at (H,S)  # man/inn.conf.5/#ovmethod
+arrow from I.s to S.n
+arrow from I.s down .27 then right 2.25 then to O.n
+
+B: box "\f[CB]innfeed\f[]" "send to peers" at I - (2.25,2.52)  # man/innfeed.8/
+R: box "\f[CB]nnrpd\f[]" "serve readers" at (O,B)  # man/nnrpd.8/
+arrow dashed from I.s down .27 then left 2.25 then to B.n
+"newsfeeds" at S - (1.72,0)  # man/newsfeeds.5/
+arrow from S.sw to B.e
+arrow from S.se to R.w
+arrow from O.s to R.n
+
+arrow from B.s down .39
+ellipse wid 1.76 ht .54 "Receiving peers"  # man/innfeed.conf.5/
+arrow from R.s down .39
+ellipse wid 1.68 ht .54 "Newsreader"  # man/readers.conf.5/
+.PE

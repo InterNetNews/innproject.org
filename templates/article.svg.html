@@ -1,0 +1,108 @@
+{# Edit static/inn.pic and run make diagram. #}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600.32 473.6" text-anchor="middle" role="group" aria-labelledby="article-title">
+<title id="article-title">How an article moves through INN</title>
+<a href='{{ edition | safe }}man/incoming.conf.5/'>
+<ellipse cx="301.546667" cy="26.453333" rx="80.64" ry="25.92" />
+<text x="301.546667" y="31.293333">Sending peer</text>
+</a>
+<polygon
+ points="304.186667,80.213333 301.546667,89.813333
+298.906667,80.213333" />
+<line x1="301.546667" y1="52.373333" x2="301.546667" y2="87.801942" />
+<a href='{{ edition | safe }}man/innd.8/'>
+<rect x="228.586667" y="89.813333" width="145.92" height="49.92" />
+<text x="301.546667" y="112.28" class="daemon">innd</text>
+<text x="301.546667" y="126.946667">receive and file</text>
+</a>
+<rect x="12.586667" y="89.813333" width="145.92" height="49.92" />
+<text x="85.546667" y="112.28">Filter hooks</text>
+<text x="85.546667" y="126.946667"><a href="{{ edition | safe }}hook-perl/#The-innd-Perl-Filter">Perl</a> or <a href="{{ edition | safe }}hook-python/#Writing-an-innd-Filter">Python</a></text>
+<a href='{{ edition | safe }}man/history.5/'>
+<rect x="444.586667" y="89.813333" width="145.92" height="49.92" />
+<text x="517.546667" y="112.28">History</text>
+<text x="517.546667" y="126.946667">Message-ID</text>
+</a>
+<polygon
+ points="218.986667,112.133333 228.586667,114.773333
+218.986667,117.413333" />
+<polygon
+ points="168.106667,117.413333 158.506667,114.773333
+168.106667,112.133333" />
+<line x1="226.575276" y1="114.773333" x2="160.518058" y2="114.773333" />
+<polygon
+ points="384.106667,117.413333 374.506667,114.773333
+384.106667,112.133333" />
+<polygon
+ points="434.986667,112.133333 444.586667,114.773333
+434.986667,117.413333" />
+<line x1="376.518058" y1="114.773333" x2="442.575276" y2="114.773333" />
+<a href='{{ edition | safe }}man/storage.conf.5/'>
+<rect x="228.586667" y="216.533333" width="145.92" height="49.92" />
+<text x="301.546667" y="239">Article spool</text>
+<text x="301.546667" y="253.666667">storage.conf</text>
+</a>
+<a href='{{ edition | safe }}man/inn.conf.5/#ovmethod'>
+<rect x="444.586667" y="216.533333" width="145.92" height="49.92" />
+<text x="517.546667" y="239">Overview</text>
+<text x="517.546667" y="253.666667">by newsgroup</text>
+</a>
+<polygon
+ points="304.186667,206.933333 301.546667,216.533333
+298.906667,206.933333" />
+<line x1="301.546667" y1="139.733333" x2="301.546667" y2="214.521942" />
+<polygon
+ points="520.186667,206.933333 517.546667,216.533333
+514.906667,206.933333" />
+<polyline points="301.546667,139.733333 301.546667,165.653333
+517.546667,165.653333
+517.546667,214.521942" />
+<a href='{{ edition | safe }}man/innfeed.8/'>
+<rect x="12.586667" y="331.733333" width="145.92" height="49.92" />
+<text x="85.546667" y="354.2" class="daemon">innfeed</text>
+<text x="85.546667" y="368.866667">send to peers</text>
+</a>
+<a href='{{ edition | safe }}man/nnrpd.8/'>
+<rect x="444.586667" y="331.733333" width="145.92" height="49.92" />
+<text x="517.546667" y="354.2" class="daemon">nnrpd</text>
+<text x="517.546667" y="368.866667">serve readers</text>
+</a>
+<polygon
+ points="88.186667,322.133333 85.546667,331.733333
+82.906667,322.133333" />
+<polyline stroke-dasharray="5.6,4"
+ points="301.546667,139.733333 301.546667,165.653333
+85.546667,165.653333
+85.546667,329.721942" />
+<a href='{{ edition | safe }}man/newsfeeds.5/'>
+<text
+ x="136.426667" y="246.333333">newsfeeds</text>
+</a>
+<polygon
+ points="166.479994,350.730478 158.506667,356.693333
+162.309827,347.491944" />
+<line x1="228.586667" y1="266.453333" x2="159.740371" y2="355.104728" />
+<polygon
+ points="440.783506,347.491944 444.586667,356.693333
+436.613339,350.730478" />
+<line x1="374.506667" y1="266.453333" x2="443.352962" y2="355.104728" />
+<polygon
+ points="520.186667,322.133333 517.546667,331.733333
+514.906667,322.133333" />
+<line x1="517.546667" y1="266.453333" x2="517.546667" y2="329.721942" />
+<polygon
+ points="88.186667,409.493333 85.546667,419.093333
+82.906667,409.493333" />
+<line x1="85.546667" y1="381.653333" x2="85.546667" y2="417.081942" />
+<a href='{{ edition | safe }}man/innfeed.conf.5/'>
+<ellipse cx="85.546667" cy="445.013333" rx="84.48" ry="25.92" />
+<text x="85.546667" y="449.853333">Receiving peers</text>
+</a>
+<polygon
+ points="520.186667,409.493333 517.546667,419.093333
+514.906667,409.493333" />
+<line x1="517.546667" y1="381.653333" x2="517.546667" y2="417.081942" />
+<a href='{{ edition | safe }}man/readers.conf.5/'>
+<ellipse cx="517.546667" cy="445.013333" rx="80.64" ry="25.92" />
+<text x="517.546667" y="449.853333">Newsreader</text>
+</a>
+</svg>

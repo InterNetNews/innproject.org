@@ -72,6 +72,18 @@ to test the project subdirectory. Both BSD make and GNU make work.
 * The renderer replaces content/reference/, data/html/ and static/search/
   on every run. Zola writes public/. Keep these generated files out of Git.
 
+## Article diagram
+
+Edit static/inn.pic and run `make diagram` with dpic installed. Commit
+the drawing and templates/article.svg.html together. Only this target
+needs dpic. The comments beside the shapes give the manual paths for
+the latest edition. The two filter hooks have separate links in
+scripts/diagram.pl.
+
+To typeset the same drawing with GNU pic, run
+
+    groff -p -Tpdf static/inn.pic > inn.pdf
+
 ## Publishing
 
 Select GitHub Actions as the Pages source. Pull requests build and check
