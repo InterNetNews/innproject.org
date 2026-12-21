@@ -163,12 +163,67 @@ sub title {
     return $key;
 }
 
+# doc/FAQ is a Usenet digest. Replace the posting instructions and static
+# contents with site navigation. Keep the original question numbers and
+# Eyrie fragment names, including gaps where questions have been retired.
+sub render_faq {
+    my ($v, $bytes, $search) = @_;
+    my (undef, $contents, @topics) = split /^-{30}\n\nSubject: /m,
+      as_text($bytes);
+    die "Missing FAQ contents in $v\n"
+      unless @topics && $contents =~ /^Contents\n/;
+
+    push @$search,
+      ["$guides{faq} (FAQ)", 'faq/', 'Russ Allbery’s INN 2.x FAQ', []];
+    my (@sections, %seen);
+    for my $topic (@topics) {
+        my ($subject, $body) = split /\n\n/, $topic, 2;
+        die "Bad FAQ subject in $v: $subject\n"
+          unless defined $body && $subject =~ /^(\d+)(\.\d+)?\. /;
+        my ($section, $question) = ($1, $2);
+        my $id = 'S' . $section . ($question // '');
+        die "Duplicate FAQ subject in $v: $subject\n" if $seen{$id}++;
+        my $title = encode_entities($subject);
+        my $html = '';
+        for my $para (split /\n\n+/, $body) {
+            chomp $para;
+            $para = encode_entities($para);
+            if ($para =~ /^(?:    |\t)/) {
+                $html .= qq{<pre class="plain">$para</pre>\n};
+            } else {
+                $para =~ s{\b(see )(\d+\.\d+)\b}{$1<a href="#S$2">$2</a>}gi;
+                $html .= "<p>$para</p>\n";
+            }
+        }
+        $body =~ s/\s+/ /g;
+        $body =~ s/^ | $//g;
+        push @$search, ["FAQ $subject", "faq/#$id", $body, []];
+        if (!$question) {
+            push @sections, {
+                id    => $id, intro  => qq{<h2 id="$id">$title</h2>\n$html},
+                links => '', answers => '',
+            };
+            next;
+        }
+        die "Missing parent section in $v: $subject\n"
+          unless @sections && $sections[-1]{id} eq "S$section";
+        $sections[-1]{links} .= qq{<li><a href="#$id">$title</a></li>\n};
+        $sections[-1]{answers} .= qq{<h3 id="$id">$title }
+          . qq{<a class="anchor" href="#$id" aria-label="Permalink">#</a></h3>\n$html};
+    }
+    return join '',
+      map { $_->{intro} . "<ul>\n" . $_->{links} . "</ul>\n" . $_->{answers} }
+      @sections;
+}
+
 sub render {
-    my ($v, $key) = @_;
+    my ($v, $key, $search) = @_;
     my $path = $pages{$v}{$key};
     my $bytes = blob($v, $path);
     my $html = '';
-    if ($path =~ /\.(?:[1358]|3z)$/) {
+    if ($path eq 'doc/FAQ') {
+        $html = render_faq($v, $bytes, $search);
+    } elsif ($path =~ /\.(?:[1358]|3z)$/) {
         my ($tmp, $filename) = tempfile(UNLINK => 1);
         print {$tmp} $bytes;
         close $tmp or die $!;
@@ -260,14 +315,18 @@ sub edition {
     my ($v) = @_;
     my (%lists, @search);
     for my $key (sort keys %{ $pages{$v} }) {
-        my $html = render($v, $key);
+        my @topics;
+        my $html = render($v, $key, \@topics);
         my $name = title($key);
         my $section = $key =~ m{^man/.*\.([1358](?:pm|z)?)$} ? $1 : 'guide';
         my $link = qq{<a href="$key/">$name</a>};
         $lists{$section} .= "<li>$link</li>\n";
-        my $text = plain($html);
-        my @terms = $html =~ /<dt id="([\w.-]+)">/g;
-        push @search, [$name, "$key/", $text, \@terms];
+        if (@topics) {
+            push @search, @topics;
+        } else {
+            my @terms = $html =~ /<dt id="([\w.-]+)">/g;
+            push @search, [$name, "$key/", plain($html), \@terms];
+        }
         my @toc;
 
         while ($html =~ m{<h2\b[^>]* id="([^"]+)"[^>]*>(.*?)</h2>}gs) {
@@ -275,8 +334,9 @@ sub edition {
               qq{<a href="#$1">} . encode_entities(plain($2)) . '</a>';
         }
         if (@toc > 1) {
+            my $open = $key eq 'faq' ? ' open' : '';
             $html
-              = '<details class="toc"><summary>Contents</summary>'
+              = qq{<details class="toc"$open><summary>Contents</summary>}
               . join(' ', @toc)
               . '</details>'
               . $html;
@@ -294,7 +354,8 @@ sub edition {
     }
     page($v, '', "INN $v", $index);
     write_file("static/search/$v.json", $json->encode(\@search));
-    printf "%-8s %3d documents  %.12s\n", $v, scalar @search, $commit{$v};
+    printf "%-8s %3d documents  %.12s\n", $v, scalar keys %{ $pages{$v} },
+      $commit{$v};
 }
 
 inventory($_) for @editions;

@@ -34,7 +34,7 @@ async function search() {
         }
         matches.sort((a, b) => b.score - a.score);
         list.append(...matches.map(match => match.item));
-        statusLine.textContent = matches.length === 1 ? '1 document' : matches.length + ' documents';
+        statusLine.textContent = matches.length === 1 ? '1 result' : matches.length + ' results';
     } catch {
         documents = undefined;
         if (current !== request) return;
