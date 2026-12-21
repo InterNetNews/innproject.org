@@ -36,16 +36,20 @@ sub inspect {
     return unless -f $_ && /\.html$/;
     (my $file = $_) =~ s{^public/}{};
     $count++;
+    my $headings = 0;
     my $parser = HTML::Parser->new(api_version => 3);
     $parser->handler(
         start => sub {
-            my ($attr) = @_;
+            my ($tag, $attr) = @_;
+            if ($tag eq 'h1' && ++$headings > 1) {
+                $bad{"$file has more than one page title"} = 1;
+            }
             $seen{$file}{ $attr->{id} } = 1 if defined $attr->{id};
             for my $field (qw(href src data-index data-edition)) {
                 check($file, $attr->{$field}) if defined $attr->{$field};
             }
         },
-        'attr',
+        'tagname, attr',
     );
     $parser->parse_file($_) or die "Cannot parse $_: $!";
 }

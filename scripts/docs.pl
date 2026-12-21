@@ -174,7 +174,11 @@ sub render {
         close $tmp or die $!;
         $html = as_text(capture('mandoc', '-Thtml', '-Ofragment', $filename));
         $html =~ s{^.*?<main\b[^>]*>|</main>.*$}{}gs;
-        # Older versions of mandoc use div and table wrappers.
+        # Older mandoc uses a div with h1 sections. Reserve h1 for the
+        # page title and use h2 for sections on both versions.
+        if ($html =~ /<h1\b/) {
+            $html =~ s{(</?h)([12])\b}{$1 . ($2 + 1)}ge;
+        }
         $html =~ s{<table class="(?:head|foot)">.*?</table>}{}gs;
     } elsif ($path =~ /\.(?:pod|in|pm)$/) {
         my $pod = Pod::Simple::XHTML->new;
