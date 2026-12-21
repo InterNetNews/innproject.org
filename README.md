@@ -52,6 +52,7 @@ to test the project subdirectory. Both BSD make and GNU make work.
   signature at ISC. Update the stable branch when a new series opens.
   The renderer dates the matching release notes for the Atom feed at
   /atom.xml. Run make check after changing the announcement data.
+* The support table follows SECURITY.md on the development branch.
 * Each tag has permanent URLs under /docs/VERSION/. The first release
   supplies /docs/latest/. Tags 2.2 and 2.2.0 share a tree. The latter
   redirects to 2.2. The two moving editions are /docs/stable/ and

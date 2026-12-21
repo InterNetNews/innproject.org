@@ -14,6 +14,7 @@ and IRC are public.
 
 ## Supported releases and advisories
 
-Check the [security policy](https://github.com/InterNetNews/inn/security/policy)
+See [supported versions](../docs/#support) and the
+[security policy](https://github.com/InterNetNews/inn/security/policy)
 for the branches receiving fixes. The [published security advisories](https://github.com/InterNetNews/inn/security/advisories)
 list affected versions and available updates.

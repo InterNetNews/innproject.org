@@ -101,6 +101,11 @@ pre code { font-size: inherit }
 .manual table { display: block; overflow: auto }
 .names { columns: 3 15rem; list-style: none; padding: 0 }
 .names li { overflow-wrap: anywhere; margin-bottom: .3rem; break-inside: avoid }
+.support { width: 100%; border-collapse: collapse; font-size: 1.04rem; text-align: left }
+.support tr { border-bottom: 1px solid var(--rule) }
+.support th, .support td { padding: .4rem .65rem .4rem 0 }
+.support th { color: var(--navy) }
+.support time { display: inline-block; padding: 0 0 0 .45rem; color: var(--muted); font-size: .9rem }
 .archive { list-style: none; padding: 0; margin: .55rem 0; display: flex; gap: .4rem 1.45rem; flex-wrap: wrap }
 form { margin: 1.5rem 0 }
 form label { display: block; font-weight: bold }
@@ -128,6 +133,9 @@ input { min-width: 0; flex: 1; font: inherit; padding: .4rem; border: 1px solid 
     .button { font-size: 1rem; padding: .6rem .8rem }
     .columns section { padding: 0 }
     .columns section + section { margin-top: 1.4rem; border: 0; border-top: 1px solid var(--rule); padding: 1.4rem 0 0 }
+    .support { font-size: .95rem; line-height: 1.35 }
+    .support th, .support td { padding-right: .35rem }
+    .support time { display: block; font-family: inherit; font-size: .8rem; white-space: nowrap; padding: .1rem 0 0 }
     .manual dd { margin-left: .65rem }
     h1, nav { overflow-wrap: anywhere }
 }

@@ -1,0 +1,25 @@
+{% set branches = load_data(path="data/html/support.json") %}
+<h2 id="support">Supported versions</h2>
+<p>The stable series ({{ versions.stable }}) receives bug fixes and security updates.
+Historical release dates and support status follow the
+<a href="{{ repo | safe }}/security/policy">INN security policy</a>.
+Older manuals remain in the <a href="#archive">release archive</a>.</p>
+<table class="support" aria-labelledby="support">
+  <thead>
+    <tr><th scope="col">Branch</th><th scope="col">First release</th><th scope="col">Latest release</th><th scope="col">Security support</th></tr>
+  </thead>
+  <tbody>
+    {% for row in branches %}
+    <tr>
+      <th scope="row">{{ row.branch }}</th>
+      {% if row.branch == versions.current %}
+      <td colspan="2"><a href="current/">Development snapshot</a></td>
+      {% else %}
+      <td><a href="{{ row.first }}/news/">{{ row.first }}</a> <time datetime="{{ row.first_date }}">{{ row.first_date }}</time></td>
+      <td><a href="{{ row.last }}/news/">{{ row.last }}</a> <time datetime="{{ row.last_date }}">{{ row.last_date }}</time></td>
+      {% endif %}
+      <td>{{ row.support }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>

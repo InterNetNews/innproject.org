@@ -293,6 +293,54 @@ sub plain {
     return $html;
 }
 
+# The current branch's policy records support independently of the
+# archived release tags. A final release date is not a support deadline.
+sub support_table {
+    my $policy = as_text(blob('current', 'SECURITY.md'));
+    my @rows;
+    for my $line (split /\n/, $policy) {
+        next
+          unless $line =~ /^\|\s*(?:\Q$versions->{current}\E|\d+\.\d+)\s*\|/;
+        my (undef, $branch, undef, $first, $last, $support) = split /\s*\|\s*/,
+          $line;
+        die "Unknown security support in $line\n"
+          unless $support =~ /^:(white_check_mark|x):(?: \((.*)\))?$/;
+        my $label = $1 eq 'x' ? 'End of life' : 'Supported';
+        $label .= " $2" if defined $2;
+        my $current = $branch eq $versions->{current};
+        my ($first_date, $first_tag)
+          = $first =~ /^(\d{4}-\d\d-\d\d) \(([\d.]+)\)$/;
+        my ($last_date, $last_tag)
+          = $last =~ /^(\d{4}-\d\d-\d\d) \(([\d.]+)\)$/;
+
+        if (!$current) {
+            if ($last eq 'not announced') {
+                ($last_tag)
+                  = grep { /^\Q$branch\E(?:\.|$)/ } @{ $versions->{releases} };
+                $last_date = $announcements{$last_tag}{date} if $last_tag;
+            }
+            die
+              "Missing release data for $branch in SECURITY.md or site data\n"
+              unless $first_tag
+              && $last_tag
+              && $last_date
+              && $pages{$first_tag}
+              && $pages{$last_tag};
+        }
+        push @rows, {
+            branch     => $branch, first => $first_tag,
+            first_date => $first_date,
+            last       => $last_tag, last_date => $last_date,
+            support    => $label,
+        };
+    }
+    for my $branch ($versions->{current}, $versions->{stable}) {
+        die "Missing $branch in SECURITY.md\n"
+          unless grep { $_->{branch} eq $branch } @rows;
+    }
+    write_file('data/html/support.json', $json->encode(\@rows));
+}
+
 sub page {
     my ($v, $key, $name, $html) = @_;
     my $url = "docs/$v/" . ($key ? "$key/" : '');
@@ -377,6 +425,7 @@ for my $dir ('data/html', 'content/reference', 'static/search') {
 for my $v (keys %announcements) {
     die "No release notes for announcement $v\n" unless $pages{$v}{news};
 }
+support_table();
 edition($_) for @editions;
 close $in;
 waitpid $pid, 0;
