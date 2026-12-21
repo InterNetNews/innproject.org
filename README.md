@@ -39,7 +39,8 @@ to test the project subdirectory. Both BSD make and GNU make work.
 ## Maintenance
 
 * Edit the project pages under content/ and the shared layout under
-  templates/. The site uses local assets. Only the optional full-text
+  templates/. The download page loads its packaging status badge from
+  Repology. All other assets are local. Only the optional full-text
   search needs JavaScript.
 * Edit manuals in the INN repository. The renderer reads release tags and
   remote-tracking branches, independently of the checked-out branch.

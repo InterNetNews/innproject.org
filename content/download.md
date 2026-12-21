@@ -10,6 +10,18 @@ includes startup scripts and paths specific to that system. Follow the
 package maintainer’s instructions and use the
 [installation checklist](../docs/latest/checklist/) to plan the configuration.
 
+[Compare INN package versions on Repology](https://repology.org/project/inn/versions).
+Some distributions package INN 2.x as `inn2`.
+
+<details>
+  <summary>Show packaging status by repository</summary>
+  <a href="https://repology.org/project/inn/versions" rel="external">
+    <img src="https://repology.org/badge/vertical-allrepos/inn.svg?exclude_unsupported=1"
+         alt="INN package versions by repository on Repology"
+         loading="lazy" referrerpolicy="no-referrer">
+  </a>
+</details>
+
 ## Nightly snapshots
 
 [Download snapshots from GitHub](https://github.com/InterNetNews/inn/releases/tag/nightly).
