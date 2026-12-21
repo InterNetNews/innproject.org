@@ -14,29 +14,48 @@
   {% if current_url %}<link rel="canonical" href="{{ current_url | safe }}">{% endif %}
   <link rel="alternate" type="application/atom+xml" title="InterNetNews project news" href="{{ root | safe }}atom.xml">
   <link rel="icon" href="{{ root | safe }}inn.svg" type="image/svg+xml">
+  <script>
+    try {
+      const t = localStorage.getItem('inn-bwh-theme');
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      const w = localStorage.getItem('inn-bwh-width');
+      const wide = w ? w === 'wide' : (window.screen.width >= 2560 || window.innerWidth >= 1920);
+      if (wide) document.documentElement.dataset.width = 'wide';
+    } catch {}
+  </script>
   <link rel="stylesheet" href="{{ root | safe }}site.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="masthead">
-  <a class="wordmark" href="{{ root | safe }}"><img src="{{ root | safe }}inn.svg" width="57" height="57" alt="">InterNetNews</a>
-  <nav aria-label="Main">
-    {% for name in ["Download", "Documentation", "News", "Community", "About"] %}
-      {% set slug = name | lower | replace(from="documentation", to="docs") %}
-      {% set prefix = root ~ slug ~ "/" %}
-      <a href="{{ root | safe }}{{ slug }}/"{% if current_url and prefix in current_url %} aria-current="true"{% endif %}>{{ name }}</a>
-    {% endfor %}
+  <div class="titlebar">
+    <a class="logo" href="{{ root | safe }}"><img src="{{ root | safe }}inn.svg" width="38" height="35" alt=""></a>
+    <a class="brand-title" href="{{ root | safe }}"><span class="title">InterNetNews (INN {{ latest }}) — The Usenet news server</span></a>
+  </div>
+  <nav class="navigation" aria-label="Main">
+    <span class="nav-links">
+      {% for name in ["Download", "Documentation", "News", "Community", "About"] %}
+        {% set slug = name | lower | replace(from="documentation", to="docs") %}
+        {% set prefix = root ~ slug ~ "/" %}
+        <a href="{{ root | safe }}{{ slug }}/"{% if current_url and prefix in current_url %} aria-current="true"{% endif %}>{{ name }}</a>{% if not loop.last %} · {% endif %}
+      {% endfor %}
+    </span>
+    <span class="nav-switches" id="bwh-switches" hidden>
+      <button type="button" id="bwh-theme" title="Switch Paper (light) / Phosphor (dark) / Auto"></button>
+      <button type="button" id="bwh-width" title="Switch Full-Width / 104ch"></button>
+    </span>
   </nav>
 </header>
 <main id="main">{% block content %}{% endblock %}</main>
 <footer>
-  <div><b>InterNetNews</b> &nbsp;·&nbsp; Supported by <a href="https://www.isc.org/">Internet Systems Consortium</a></div>
+  <div><strong>InterNetNews</strong> · Supported by <a href="https://www.isc.org/">Internet Systems Consortium</a></div>
   <nav aria-label="Project">
-    <a href="{{ root | safe }}development/">Development</a>
-    <a href="{{ root | safe }}security/">Security</a>
-    <a href="{{ release | safe }}license/">License</a>
+    <a href="{{ root | safe }}development/">Development</a> ·
+    <a href="{{ root | safe }}security/">Security</a> ·
+    <a href="{{ release | safe }}license/">License</a> ·
     <a href="{{ repo | safe }}">GitHub ↗</a>
   </nav>
 </footer>
+<script src="{{ root | safe }}bwh-theme.js" defer></script>
 </body>
 </html>

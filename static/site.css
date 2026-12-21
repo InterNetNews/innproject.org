@@ -1,193 +1,469 @@
+/* Text-mode newsreader theme inspired by usenet.blueworldhosting.com:
+   fanfold paper in light mode, phosphor CRT with scanlines in dark mode. */
 :root {
-    color-scheme: light;
-    --paper: #fffefa;
-    --ink: #202936;
-    --navy: #163652;
-    --link: #174f85;
-    --muted: #495761;
-    --rule: #b8c3ca;
-    --accent: #9b3023;
-    --wash: #f0f3f4;
-    --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    color-scheme: light dark;
+    /*                        light (paper)  dark (phosphor) */
+    --bg:           light-dark(#fafadc, #070b07);
+    --fg:           light-dark(#1c2a1a, #b8f0b0);
+    --fg-bright:    light-dark(#000000, #e8ffe4);
+    --fg-dim:       light-dark(#56664f, #7fae78);
+    --rule:         light-dark(#c4c08e, #2f5a2c);
+    --link:         light-dark(#0b4fb3, #6ab0ff);
+    --link-visited: light-dark(#6b3fa0, #b39dff);
+    --quote:        light-dark(#0e6b68, #7fd3d0);
+    --panel:        light-dark(#f0f0cc, #0d140d);
+    --scanline:     light-dark(transparent, rgba(255, 255, 255, 0.018));
+    --glow:         light-dark(transparent, rgba(184, 240, 176, 0.35));
+    --mono: "IBM Plex Mono", "DejaVu Sans Mono", Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
 }
+
+:root[data-theme="light"] { color-scheme: light }
+:root[data-theme="dark"] { color-scheme: dark }
+
 * { box-sizing: border-box }
+html { background-color: var(--bg); scroll-behavior: smooth }
 body {
-    margin: auto;
-    max-width: 72rem;
-    padding: 0 3rem;
-    color: var(--ink);
-    background: var(--paper);
-    font: 1.14rem/1.55 Georgia, "Times New Roman", serif;
+    margin: 0 auto;
+    padding: 1.25rem 2ch 2.5rem;
+    max-width: 104ch;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    font-family: var(--mono);
+    font-size: 15px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    color: var(--fg);
+    background-color: var(--bg);
+    background-image: repeating-linear-gradient(
+        to bottom,
+        var(--scanline) 0,
+        var(--scanline) 1px,
+        transparent 1px,
+        transparent 3px
+    );
+    text-shadow: 0 0 1px var(--glow);
 }
-a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: .15em }
-a:hover, summary:hover { color: var(--accent); text-decoration: underline }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
-:target { scroll-margin-top: 1rem }
-.skip { position: absolute; top: -10em; background: var(--paper) }
-.skip:focus { top: 0 }
-.masthead, footer, .wordmark, .intro, .actions, nav, .resources, .button {
+main { flex: 1 0 auto }
+:root[data-width="wide"] body,
+body:has(.manual-layout, .catalogue) {
+    max-width: none;
+    width: 100%;
+    padding: 1.25rem clamp(1.25rem, 2.5vw, 3.25rem) 2.5rem;
+}
+
+::selection { color: var(--bg); background-color: var(--fg); text-shadow: none }
+:target { scroll-margin-top: 1.2rem }
+.skip { position: absolute; top: -10em; background: var(--fg); color: var(--bg); padding: 0.2rem 1ch }
+.skip:focus { top: 0; left: 0; z-index: 50 }
+
+a:link {
+    color: var(--link);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    font-weight: bold;
+}
+a:visited { color: var(--link-visited) }
+a:hover, a:focus-visible, a:active {
+    color: var(--bg);
+    background-color: var(--link);
+    text-decoration: none;
+    text-shadow: none;
+    outline: none;
+}
+strong, b { color: var(--fg-bright) }
+
+/* Inverse-video title bar with blinking block cursor */
+.masthead { margin-bottom: 1.25rem }
+.titlebar {
     display: flex;
     align-items: center;
+    gap: 1.25ch;
+    padding: 0.3rem 1ch;
+    color: var(--bg);
+    background-color: var(--fg);
+    text-shadow: none;
 }
-.masthead, footer, .intro, .resources { justify-content: space-between }
-.masthead { padding: 1.25rem 0; border-bottom: 4px double var(--navy); gap: 1rem }
-.wordmark { gap: .55rem; font-size: 2.12rem; font-weight: bold; letter-spacing: -.045em }
-.wordmark, .masthead nav a { color: var(--navy); text-decoration: none }
-.wordmark:hover { text-decoration: none }
-nav { gap: .4rem 1.55rem; flex-wrap: wrap }
-.masthead nav a { font-size: 1.1rem; font-weight: bold }
-.masthead nav a:hover, .masthead nav [aria-current] { color: var(--accent); text-decoration: underline }
-footer { border-top: 4px double var(--navy); margin-top: 2.25rem; padding: 1.25rem 0 2.25rem; gap: .8rem; flex-wrap: wrap; color: var(--muted); font-size: .98rem }
-footer nav { gap: .45rem 1rem }
-footer b { color: var(--navy) }
-h1, h2, h3, h4 { color: var(--navy); line-height: 1.15; text-wrap: balance }
-h1 { margin: 2rem 0 1rem; font-size: clamp(2rem, 4vw, 2.75rem); letter-spacing: -.03em }
-h2 { margin: 1.7rem 0 .9rem; font-size: 1.65rem }
-p { margin: .75em 0 }
-ul, ol { padding-left: 1.35em }
-.intro { padding: 1.8rem 0 2rem; gap: 1.2rem }
-.intro img { width: 40%; height: auto }
-.intro h1 { font-size: clamp(2.4rem, 4.35vw, 3.55rem); margin: 0 0 .95rem; letter-spacing: -.04em }
-.intro p { font-size: 1.33rem; line-height: 1.48; max-width: 28em; margin: 0 }
-.actions { gap: .7rem 1.6rem; margin-top: 1.65rem; flex-wrap: wrap }
-.button {
-    display: inline-flex;
-    gap: .65rem;
-    background: var(--navy);
-    color: var(--paper);
-    padding: .62rem 1.15rem;
-    border: 1px solid var(--navy);
-    border-radius: 3px;
-    font: bold 1.09rem/1.4 Georgia, serif;
+.titlebar a.logo {
+    flex: none;
+    display: block;
+    line-height: 0;
+    background: none;
     text-decoration: none;
+}
+.titlebar a.logo img {
+    display: block;
+    background: #ffffff;
+    border-radius: 2px;
+    padding: 2px;
+}
+.titlebar a.brand-title {
+    color: var(--bg);
+    text-decoration: none;
+    font-weight: bold;
+}
+.titlebar a.brand-title:hover {
+    background: none;
+    color: var(--bg);
+    text-decoration: underline;
+}
+.titlebar .title::after {
+    content: "\2588";
+    margin-left: 0.5ch;
+    font-weight: normal;
+    animation: cursor 1.1s steps(1) infinite;
+}
+@keyframes cursor { 50% { opacity: 0 } }
+
+/* Dashed command bar under title */
+.navigation {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 1.5ch;
+    margin-top: 0.45rem;
+    padding: 0.4rem 1ch;
+    color: var(--fg-dim);
+    border-top: 1px dashed var(--rule);
+    border-bottom: 1px dashed var(--rule);
+}
+.nav-links::before { content: "Go to: "; color: var(--fg-dim) }
+.nav-links a[aria-current="true"] {
+    color: var(--bg);
+    background-color: var(--fg);
+    text-decoration: none;
+    padding: 0 0.5ch;
+    text-shadow: none;
+}
+.nav-switches { display: inline-flex; gap: 1ch }
+.nav-switches[hidden] { display: none }
+.nav-switches button {
+    font: bold 0.92em var(--mono);
+    background: none;
+    color: var(--quote);
+    border: 0;
+    padding: 0 0.4ch;
     cursor: pointer;
 }
-.button:hover { background: var(--link); color: var(--paper); text-decoration: none }
-.columns { display: grid; grid-template-columns: 1fr 1fr; border-block: 1px solid var(--rule); padding: 1.7rem 0 }
-.columns section { padding-right: 2.3rem; display: flex; flex-direction: column; align-items: flex-start }
-.columns section + section { border-left: 1px solid var(--rule); padding: 0 0 0 2.3rem }
-.columns h2 { font-size: 1.8rem; margin: 0 0 1rem }
-.columns ul { margin-top: .25rem }
-.columns p { margin: 0 0 .6rem }
-.directory, .news { margin: 0; line-height: 1.4 }
-.directory dt, .news a { font-weight: bold }
-.directory dd, .news p { margin: .15rem 0 1rem; color: var(--muted); font-size: 1.06rem }
-.more { margin-top: auto; padding-top: .25rem; font-weight: bold; font-size: 1.05rem }
-.news { padding: 0; list-style: none }
-.news li { display: grid; grid-template-columns: auto 1fr; gap: 1.15rem }
-time { padding-top: .21rem; color: var(--accent); font: .95rem/1.4 var(--mono) }
-.resources { margin-top: 1.7rem; flex-wrap: wrap; gap: .7rem 1rem }
-.prose, .manual { max-width: 48rem; margin-inline: auto; overflow-wrap: anywhere }
-.flow { margin: 1rem 0; padding: 1rem 0 .8rem; border-block: 1px solid var(--rule) }
-.flow svg { display: block; width: 100%; color: var(--ink); stroke: currentColor; stroke-width: .8; fill: none; font: 10pt "Times New Roman", Times, serif }
-.flow text, .flow polygon { fill: currentColor; stroke: none }
-.flow .daemon { font: bold 10pt "Courier New", Courier, monospace }
-.flow a { color: inherit; cursor: pointer }
-.flow rect, .flow ellipse { fill: var(--paper) }
-.flow a:hover, .flow a:focus { color: var(--accent) }
-.flow a:is(:hover, :focus) :is(rect, ellipse) { fill: var(--wash); stroke-width: 1.6 }
-.flow text a, .flow a > text:only-child { text-decoration: underline }
-.flow figcaption { margin-top: .8rem; color: var(--muted); font-size: 1rem }
-.prose .news { margin-top: 2rem }
-.crumbs { margin: 1.5rem 0 1rem; gap: .4rem; font-size: 1rem; color: var(--muted) }
+.nav-switches button:hover { background: var(--quote); color: var(--bg); text-shadow: none }
+
+/* Headings in control.ctl style */
+h1 {
+    margin: 1.1rem 0 0.65rem;
+    font-size: 1.25em;
+    color: var(--fg-bright);
+    border-bottom: 1px dashed var(--rule);
+    padding-bottom: 0.25rem;
+}
+h2, h3 {
+    margin: 1.8rem 0 0.65rem;
+    font-size: 1em;
+    font-weight: bold;
+    color: var(--fg-bright);
+}
+h2::before { content: "## "; color: var(--fg-dim) }
+h3 { margin-top: 1.4rem }
+h3::before { content: "### "; color: var(--fg-dim) }
+p { margin: 0.85em 0 }
+
+/* Lists with terminal bullets */
+ul { margin: 0.45rem 0 0.9rem; padding-left: 0; list-style: none }
+ul > li { position: relative; margin: 0.2em 0; padding-left: 3ch }
+ul > li::before { content: "*"; position: absolute; left: 1ch; color: var(--fg-dim) }
+ol { padding-left: 3.5ch }
+
+/* Homepage blocks */
+.intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem 3ch;
+    padding: 1rem 1.5ch;
+    margin-bottom: 1.25rem;
+    background: var(--panel);
+    border: 1px dashed var(--rule);
+}
+.intro h1 { margin-top: 0; border-bottom: 0; padding-bottom: 0; font-size: 1.35em }
+.intro p { max-width: 60ch }
+.intro img {
+    width: clamp(14rem, 30%, 24rem);
+    height: auto;
+    flex-shrink: 0;
+    background: #fafadc;
+    padding: 6px;
+    border: 1px dashed var(--rule);
+}
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 2ch; margin-top: 1rem }
+.button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8ch;
+    padding: 0.3rem 1.2ch;
+    background: var(--fg);
+    color: var(--bg) !important;
+    text-decoration: none !important;
+    text-shadow: none;
+    border: 1px solid var(--fg);
+    font: bold 1em var(--mono);
+    cursor: pointer;
+}
+.button:hover { background: var(--link); border-color: var(--link); color: var(--bg) !important }
+
+.columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem 3ch;
+    border-top: 1px dashed var(--rule);
+    border-bottom: 1px dashed var(--rule);
+    padding: 1rem 0;
+}
+.columns section { display: flex; flex-direction: column; align-items: flex-start }
+.columns section + section { border-left: 1px dashed var(--rule); padding-left: 3ch }
+.columns h2 { margin-top: 0 }
+.directory { margin: 0 }
+.directory dt { font-weight: bold }
+.directory dd { margin: 0.15rem 0 0.9rem 2ch; color: var(--fg-dim) }
+.news { list-style: none; padding: 0; margin: 0 }
+.news li { display: grid; grid-template-columns: auto 1fr; gap: 2ch; margin-bottom: 0.75rem; padding-left: 0 }
+.news li::before { content: none }
+.news p { margin: 0.15rem 0 0; color: var(--fg-dim) }
+time { color: var(--quote); white-space: nowrap }
+.more { margin-top: auto; padding-top: 0.5rem }
+.resources {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2ch;
+    margin-top: 1rem;
+    padding: 0.5rem 1ch;
+    background: var(--panel);
+    border: 1px dashed var(--rule);
+}
+
+/* Prose */
+.prose { max-width: 82ch; margin-inline: auto }
+.flow {
+    margin: 1rem 0;
+    padding: 1rem;
+    background: var(--panel);
+    border: 1px dashed var(--rule);
+}
+.flow svg {
+    display: block;
+    width: 100%;
+    max-width: 48rem;
+    margin: 0 auto;
+    color: var(--fg);
+    stroke: var(--fg);
+    stroke-width: 0.9;
+    fill: none;
+    font: 10pt var(--mono);
+}
+.flow text, .flow polygon { fill: var(--fg); stroke: none }
+.flow .daemon { fill: var(--fg-bright); font-weight: bold }
+.flow rect, .flow ellipse { fill: var(--bg); stroke: var(--fg) }
+.flow rect[stroke-dasharray] { fill: none; stroke: var(--quote) }
+.flow a { color: var(--link) }
+.flow a:hover, .flow a:focus { color: var(--link); background: none }
+.flow a:is(:hover, :focus) :is(rect, ellipse) { fill: var(--panel); stroke: var(--link); stroke-width: 1.7 }
+.flow figcaption { margin-top: 0.75rem; color: var(--fg-dim); font-size: 0.92em }
+
+/* === 3-PANE TEXT-MODE NEWSREADER MANUAL LAYOUT === */
+.manual-layout {
+    display: grid;
+    grid-template-columns: 28ch minmax(0, 1fr);
+    gap: 0 3ch;
+    align-items: start;
+}
+.manual-layout.has-toc {
+    grid-template-columns: 28ch minmax(0, 1fr) 26ch;
+}
+.manual-nav, .manual-toc {
+    position: sticky;
+    top: 0.75rem;
+    max-height: calc(100vh - 1.5rem);
+    overflow-y: auto;
+    background: var(--panel);
+    border: 1px dashed var(--rule);
+    padding: 0.75rem 1.25ch 1.25rem;
+}
+.manual-nav ul > li, .manual-toc ol > li { padding-left: 0 }
+.manual-nav ul > li::before { content: none }
+.nav-drawer > summary, .manual-toc .toc > summary {
+    color: var(--fg-bright);
+    font-weight: bold;
+    cursor: pointer;
+    margin-bottom: 0.45rem;
+}
+.nav-tools {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding-bottom: 0.55rem;
+    margin-bottom: 0.55rem;
+    border-bottom: 1px dashed var(--rule);
+    font-size: 0.92em;
+}
+.nav-filter {
+    width: 100%;
+    font: 0.92em var(--mono);
+    background: var(--bg);
+    color: var(--fg-bright);
+    border: 1px dashed var(--rule);
+    padding: 0.3rem 0.75ch;
+    margin-bottom: 0.6rem;
+}
+.nav-group { margin: 0.35rem 0 }
+.nav-group > summary { color: var(--quote); font-weight: bold; cursor: pointer }
+.nav-group ul { margin: 0.2rem 0 0.45rem; font-size: 0.9em }
+.nav-group li a {
+    display: block;
+    padding: 0.1rem 0.5ch;
+    text-decoration: none;
+    font-weight: normal;
+    color: var(--fg);
+}
+.nav-group li a:hover { background: var(--link); color: var(--bg); text-shadow: none }
+.nav-group li a[aria-current="page"] {
+    background: var(--fg);
+    color: var(--bg);
+    font-weight: bold;
+    text-shadow: none;
+}
+
+.manual-toc ol { list-style: none; padding: 0; margin: 0; font-size: 0.88em }
+.manual-toc li { margin: 0.18rem 0 }
+.manual-toc li.sub { padding-left: 1.5ch }
+.manual-toc li a { display: block; padding: 0.08rem 0.4ch; text-decoration: none; font-weight: normal; color: var(--fg-dim) }
+.manual-toc li a:hover { background: var(--link); color: var(--bg); text-shadow: none }
+
+.manual-body { min-width: 0 }
+.crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.7ch;
+    padding-bottom: 0.45rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px dashed var(--rule);
+    color: var(--fg-dim);
+    font-size: 0.92em;
+}
 .source { margin-left: auto }
-.notice { border-left: 3px solid var(--accent); background: var(--wash); padding: .6rem 1rem; font-size: 1.03rem }
-summary { cursor: pointer; color: var(--link) }
-details { margin: 1rem 0 }
-details a { display: inline-block; margin: .3rem .6rem 0 0 }
-.editions { font-size: 1.04rem }
-.toc { border-block: 1px solid var(--rule); padding: .5rem 0; font-size: 1rem }
-.manual { margin: 2rem 0 }
-.manual h2, .manual h3 { margin-top: 1.75em }
-.manual dt { font-weight: bold; margin-top: 1.2rem }
-.manual dd { margin-left: 1.5rem }
-.manual :target { background: #fff1b5; color: #142f49 }
-.anchor { text-decoration: none; font: .9rem var(--mono); color: var(--muted) }
-.permalink { color: inherit; text-decoration: none }
-pre, code, .names { font: .92em/1.55 var(--mono) }
-pre { padding: 1rem; overflow: auto; background: var(--wash); tab-size: 8 }
-pre.plain { white-space: pre-wrap; background: none; padding: 0 }
-pre code { font-size: inherit }
-.manual table { display: block; overflow: auto }
-.names { columns: 3 15rem; list-style: none; padding: 0 }
-.names li { overflow-wrap: anywhere; margin-bottom: .3rem; break-inside: avoid }
-.support { width: 100%; border-collapse: collapse; font-size: 1.04rem; text-align: left }
-.support tr { border-bottom: 1px solid var(--rule) }
-.support th, .support td { padding: .4rem .65rem .4rem 0 }
-.support th { color: var(--navy) }
-.support time { display: inline-block; padding: 0 0 0 .45rem; color: var(--muted); font-size: .9rem }
-.archive { list-style: none; padding: 0; margin: .55rem 0; display: flex; gap: .4rem 1.45rem; flex-wrap: wrap }
-form { margin: 1.5rem 0 }
-form label { display: block; font-weight: bold }
-form div { display: flex; max-width: 38rem; margin: .45rem 0; gap: .5rem }
-input { min-width: 0; flex: 1; font: inherit; padding: .4rem; border: 1px solid var(--muted); background: var(--paper); color: var(--ink) }
-form small, form [role=status] { display: block; color: var(--muted); font-size: 1rem }
-form [role=status]:not(:empty) { margin-top: .6rem }
-.direct { padding: .75rem 1rem; background: var(--wash); border-left: 3px solid var(--accent) }
-.direct a { font: bold 1.05rem var(--mono); margin-left: .5rem }
-.letters { gap: .4rem 1rem; padding: .65rem 0; border-block: 1px solid var(--rule); font-weight: bold }
-#directives h2 { margin: 1.3rem 0 .5rem; border-bottom: 1px solid var(--rule) }
-#directives ul { padding: 0; list-style: none; columns: 2 21rem; margin: 0 }
-#directives li { break-inside: avoid; margin-bottom: .2rem }
-#directives span { color: var(--muted); font-size: .97rem }
-#compare:not([hidden]) { display: flex; align-items: end; flex-wrap: wrap; gap: .8rem 1.3rem }
-#compare select { display: block; background: var(--paper); color: var(--ink); border: 1px solid var(--muted); padding: .5rem; font: 1rem var(--mono) }
-#changes li { margin: .45rem 0; font-size: 1.03rem }
-#changes span a:first-child { font: 1rem var(--mono) }
-#renames { border-top: 1px solid var(--rule); padding: .8rem 0 }
-#renames ul ul { margin: .2rem 0 .5rem }
-.results { overflow-wrap: anywhere }
-.results li { margin-bottom: .6rem }
-@media (max-width: 61rem) {
-    body { padding: 0 1.5rem }
-    .masthead { flex-wrap: wrap; gap: .55rem }
-    .news li { grid-template-columns: 1fr; gap: 0 }
-    .intro p { font-size: 1.17rem }
+.notice {
+    padding: 0.5rem 1.25ch;
+    background: var(--panel);
+    border: 1px dashed var(--quote);
+    border-left: 3px solid var(--quote);
+    color: var(--fg-bright);
 }
-@media (max-width: 46rem) {
-    body { padding: 0 1.1rem; font-size: 1.08rem }
-    .masthead { padding: .9rem 0 }
-    .wordmark { font-size: 1.8rem }
-    .wordmark img { width: 45px; height: auto }
-    nav { gap: .25rem .85rem }
-    .masthead nav a { font-size: 1rem }
-    .intro, .columns { display: block; padding: 1.5rem 0 }
-    .intro img { display: block; width: min(74%, 18rem); margin: 1.3rem auto 0 }
-    .intro h1 { font-size: clamp(1.9rem, 8vw, 2.6rem) }
-    .actions { gap: .7rem 1rem; margin-top: 1rem; font-size: 1rem }
-    .button { font-size: 1rem; padding: .6rem .8rem }
-    .columns section { padding: 0 }
-    .columns section + section { margin-top: 1.4rem; border: 0; border-top: 1px solid var(--rule); padding: 1.4rem 0 0 }
-    .support { font-size: .95rem; line-height: 1.35 }
-    .support th, .support td { padding-right: .35rem }
-    .support time { display: block; font-family: inherit; font-size: .8rem; white-space: nowrap; padding: .1rem 0 0 }
-    .manual dd { margin-left: .65rem }
-    h1, nav { overflow-wrap: anywhere }
+summary { cursor: pointer; color: var(--quote) }
+details { margin: 0.65rem 0 }
+details a { display: inline-block; margin: 0.2rem 0.8ch 0 0 }
+
+/* Manual body */
+.manual { margin: 0.85rem 0 1.75rem }
+.manual:not(.manual-wide) p,
+.manual:not(.manual-wide) li,
+.manual:not(.manual-wide) dd { max-width: 82ch }
+.manual #SYNOPSIS + p,
+.manual section:has(> #SYNOPSIS) > p {
+    max-width: none;
+    padding: 0.65rem 1.5ch;
+    background: var(--panel);
+    border: 1px dashed var(--rule);
+    border-left: 2px solid var(--quote);
+    color: var(--quote);
+    overflow-x: auto;
 }
-@media (max-width: 35rem) {
-    .flow svg { stroke-width: 1.3 }
-    .flow svg, .flow .daemon { font-size: 20px }
-    .flow text:has(+ text) { transform: translateY(-1px) }
-    .flow text + text { transform: translateY(4px) }
+.manual dt {
+    color: var(--fg-bright);
+    font-weight: bold;
+    margin-top: 1.25rem;
+    padding-top: 0.55rem;
+    border-top: 1px dashed var(--rule);
 }
-@media (prefers-color-scheme: dark) {
-    :root {
-        color-scheme: dark;
-        --paper: #14202c;
-        --ink: #e4e9ef;
-        --navy: #eef2f6;
-        --muted: #b5c1ca;
-        --rule: #536578;
-        --accent: #ffab9e;
-        --link: #9ecbfa;
-        --wash: #213244;
-    }
-    .intro img { background: #fffefa; border-radius: 3px }
+.manual dl > dt:first-child { border-top: 0; padding-top: 0 }
+.manual dt i { color: var(--quote) }
+.manual dd { margin: 0.25rem 0 0 3ch }
+.manual :target { background: var(--fg); color: var(--bg); text-shadow: none; padding: 0 0.4ch }
+.manual dt:target i, .manual dt:target a { color: var(--bg) }
+.anchor { font-weight: normal !important; text-decoration: none !important; color: var(--fg-dim) !important; margin-left: 0.5ch }
+.permalink { color: inherit !important; text-decoration: none !important }
+code { background: var(--panel); color: var(--quote); padding: 0 0.4ch }
+pre {
+    margin: 0.5rem 0 0.9rem;
+    padding: 0.65rem 1.5ch;
+    background: var(--panel);
+    border: 1px dashed var(--rule);
+    border-left: 2px solid var(--quote);
+    color: var(--quote);
+    overflow: auto;
+}
+pre.plain { background: none; border: 0; color: var(--fg); padding: 0; white-space: pre-wrap }
+pre code { background: none; color: inherit; padding: 0 }
+.back-top { margin-top: 1.25rem }
+
+/* Indexes, search, tables */
+.names { columns: auto 22ch; column-gap: 3ch; list-style: none; padding: 0 }
+.names li { padding-left: 0; break-inside: avoid }
+.names li::before { content: none }
+.support { width: 100%; border-collapse: collapse; margin: 0.9rem 0 }
+.support th, .support td { padding: 0.35rem 1ch 0.35rem 0; border-bottom: 1px dashed var(--rule); text-align: left }
+.support th { color: var(--fg-bright) }
+.archive { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 2ch }
+.archive li { padding-left: 0 }
+.archive li::before { content: none }
+form { margin: 1rem 0 }
+form label { display: block; color: var(--fg-bright); font-weight: bold }
+form div { display: flex; max-width: 56ch; gap: 1ch; margin: 0.4rem 0 }
+input {
+    min-width: 0;
+    flex: 1;
+    font: inherit;
+    padding: 0.3rem 0.75ch;
+    background: var(--panel);
+    color: var(--fg-bright);
+    border: 1px dashed var(--rule);
+}
+form small, form [role=status] { display: block; color: var(--fg-dim) }
+.direct { padding: 0.5rem 1ch; background: var(--panel); border-left: 2px solid var(--quote) }
+.letters { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4ch; padding: 0.5rem 0; border-block: 1px dashed var(--rule) }
+#directives ul { columns: auto 30ch; column-gap: 3ch }
+#directives li { padding-left: 0; break-inside: avoid }
+#directives li::before { content: none }
+#directives span { color: var(--fg-dim) }
+#compare:not([hidden]) { display: flex; align-items: end; flex-wrap: wrap; gap: 0.8rem 2ch }
+#compare select { display: block; background: var(--panel); color: var(--fg-bright); border: 1px dashed var(--rule); padding: 0.35rem 0.75ch; font: inherit }
+
+footer {
+    margin-top: 2rem;
+    padding-top: 0.8rem;
+    border-top: 1px dashed var(--rule);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2ch;
+    color: var(--fg-dim);
+    font-size: 0.92em;
+}
+
+@media (max-width: 84rem) {
+    .manual-layout.has-toc { grid-template-columns: 26ch minmax(0, 1fr) }
+    .manual-toc { grid-column: 2; grid-row: 1; position: static; max-height: none; margin-bottom: 1rem }
+    .manual-layout.has-toc .manual-nav { grid-row: 1 / span 2 }
+    .manual-layout.has-toc .manual-body { grid-column: 2; grid-row: 2 }
+}
+@media (max-width: 68rem) {
+    .intro, .columns, .manual-layout, .manual-layout.has-toc { display: block }
+    .intro img { display: block; margin-top: 1rem; width: min(80%, 20rem) }
+    .columns section + section { border-left: 0; padding-left: 0; border-top: 1px dashed var(--rule); padding-top: 1rem; margin-top: 1rem }
+    .manual-nav, .manual-toc { position: static; max-height: none; margin-bottom: 1rem }
 }
 @media print {
-    body { font-size: 11pt; padding: 0; max-width: none; background: white; color: black }
-    .masthead nav, footer, form, details, .anchor, .skip, .source { display: none }
-    a, h1, h2, h3 { color: black }
-    pre { white-space: pre-wrap }
-    h2, h3, dt { break-after: avoid }
+    body { background: white; color: black; text-shadow: none; padding: 0; max-width: none; display: block }
+    .navigation, .manual-nav, .manual-toc, footer, form, details, .back-top, .source { display: none }
 }
