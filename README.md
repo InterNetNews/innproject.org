@@ -84,6 +84,24 @@ To typeset the same drawing with GNU pic, run
 
     groff -p -Tpdf static/inn.pic > inn.pdf
 
+## External links
+
+`make check` collects HTTP and HTTPS destinations in
+public/external-links.json without contacting them. It keeps one
+referring page per URL, preferring the project pages, then CURRENT
+and STABLE, then archived manuals. The per-manual GitHub source links
+are omitted. To check the destinations locally, run
+
+    perl scripts/external.pl
+
+The separate External links workflow checks the published list on Mondays
+at 09:23 UTC and on manual runs. It uses curl to follow redirects and
+retry transient errors. Review the job summary for URLs and referring
+pages. Project link failures fail only this workflow. The report flags
+authentication, access and rate limits for manual review. Links in
+generated manuals are advisory. Fix those in the INN sources where
+appropriate.
+
 ## Publishing
 
 Select GitHub Actions as the Pages source. Pull requests build and check

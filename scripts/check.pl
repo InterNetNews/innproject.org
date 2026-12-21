@@ -11,13 +11,19 @@ use URI::Escape qw(uri_unescape);
 my $base = shift or die "Usage: $0 BASE_URL\n";
 $base =~ s{/?$}{/};
 my $host = URI->new($base)->host;
-my (%targets, %seen, %bad);
+my (%targets, %seen, %bad, %external);
 my ($count, $links);
 
 sub check {
     my ($file, $ref) = @_;
     my $url = URI->new_abs($ref, $base . $file);
-    return unless $url->scheme =~ /^https?$/ && $url->host eq $host;
+    return unless $url->scheme =~ /^https?$/;
+    if ($url->host ne $host) {
+        # Only collect URLs here. A separate job contacts external sites.
+        $url->fragment(undef);
+        $external{ $url->as_string }{$file} = 1;
+        return;
+    }
     $links++;
     my $id = uri_unescape($url->fragment // '');
     $url->fragment(undef);
@@ -47,6 +53,9 @@ sub inspect {
                 $bad{"$file has more than one page title"} = 1;
             }
             $seen{$file}{ $attr->{id} } = 1 if defined $attr->{id};
+            # Each manual has its own generated GitHub source link.
+            return
+              if ($attr->{class} // '') eq 'source' && $file =~ m{^docs/};
             for my $field (qw(href src data-index data-edition)) {
                 check($file, $attr->{$field}) if defined $attr->{$field};
             }
@@ -116,3 +125,16 @@ for my $path (sort keys %targets) {
 }
 print "Checked $links internal links on $count HTML pages.\n";
 die join("\n", sort keys %bad) . "\n" if %bad;
+
+# Prefer a maintained page over a historical manual as the example source.
+my %index;
+for my $url (sort keys %external) {
+    my @files = sort keys %{ $external{$url} };
+    my ($page) = grep { !m{^docs/[^/]+/} } @files;
+    my ($branch) = grep { m{^docs/(?:current|stable)/} } @files;
+    $index{$url} = $page // $branch // $files[0];
+}
+open my $out, '>', 'public/external-links.json'
+  or die "external-links.json: $!";
+print {$out} JSON::PP->new->utf8->canonical->pretty->encode(\%index);
+close $out or die "external-links.json: $!";
