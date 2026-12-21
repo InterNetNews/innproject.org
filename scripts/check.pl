@@ -57,10 +57,15 @@ sub inspect {
 }
 find({ wanted => \&inspect, no_chdir => 1 }, 'public');
 
+sub read_json {
+    my ($file) = @_;
+    open my $in, '<', $file or die "$file: $!";
+    return decode_json(do { local $/; <$in> });
+}
+
 for my $file (glob 'public/search/*.json') {
     my ($v) = $file =~ m{/([^/]+)\.json$};
-    open my $in, '<', $file or die "$file: $!";
-    my $entries = decode_json(do { local $/; <$in> });
+    my $entries = read_json($file);
     die "Empty $file" unless @$entries;
     for my $entry (@$entries) {
         die "Empty document in $file" unless length $entry->[2];
@@ -69,7 +74,18 @@ for my $file (glob 'public/search/*.json') {
             check("docs/$v/index.html", "$entry->[1]#$term");
         }
     }
+
+    my $groups = read_json("public/search/config/$v.json");
+    my $found;
+    for my $rows (values %$groups) {
+        for my $row (@$rows) {
+            check("docs/$v/index.html", $row->{href});
+            $found = 1 if $row->{file} eq 'inn.conf';
+        }
+    }
+    die "No inn.conf entries for $v\n" unless $found;
 }
+
 for my $path (sort keys %targets) {
     for my $id (sort keys %{ $targets{$path} }) {
         my $source = $targets{$path}{$id};

@@ -342,20 +342,86 @@ sub support_table {
     write_file('data/html/support.json', $json->encode(\@rows));
 }
 
+# Index the names printed in the definition lists, since POD and
+# mandoc generate different IDs for the same option. Preserve the actual
+# ID for links, including suffixes on repeated names in readers.conf.
+sub directives {
+    my ($key, $html) = @_;
+    return unless $key =~ m{^man/([\w.-]+\.conf|ovdb|ovsqlite)\.5$};
+    my $file = $1;
+    $file .= '.conf' unless $file =~ /\.conf$/;
+
+    my ($section, $depth) = ('', 0);
+    my @rows;
+    while (
+        $html
+        =~ m{<h2\b[^>]* id="([^"]+)"|<(/?)dl\b|<dt id="([^"]+)">(.*?)</dt>}gs
+    ) {
+        my ($heading, $close, $id, $label) = ($1, $2, $3, $4);
+        if (defined $heading) {
+            $section = $heading;
+            next;
+        }
+        if (defined $close) {
+            $depth += $close ? -1 : 1;
+            next;
+        }
+        # Exclude method names, file lists, nested values and access
+        # flags. The log and program options are nested under res.
+        next if $section =~ /^(?:FILES|STORAGE[-_]METHODS)$/;
+        my $name = plain($label);
+        $name =~ s/\s*:.*//;
+        next unless $name =~ /^[a-z][a-z0-9_-]*$/;
+        next
+          if $depth > 1
+          && !($file eq 'readers.conf' && $name =~ /^(log|program)$/);
+        my $scope = '';
+        if ($file eq 'readers.conf' && $section =~ /^(AUTH|ACCESS)-GROUP/) {
+            $scope = lc $1;
+        }
+        push @rows, {
+            name => $name, file => $file, scope => $scope,
+            href => "$key/#$id",
+        };
+    }
+    return @rows;
+}
+
+sub configuration {
+    my ($v, $rows) = @_;
+    my (%letters, %seen);
+    for my $row (
+        sort {
+            $a->{name} cmp $b->{name}
+              || $a->{file} cmp $b->{file}
+              || $a->{scope} cmp $b->{scope}
+        } @$rows
+    ) {
+        die "Duplicate $v $row->{file} directive $row->{name}\n"
+          if $seen{ $row->{file} }{ $row->{scope} }{ $row->{name} }++;
+        my $letter = uc substr($row->{name}, 0, 1);
+        push @{ $letters{$letter} }, $row;
+    }
+    die "No configuration directives in $v\n" unless %letters;
+    return $json->encode(\%letters);
+}
+
 sub page {
-    my ($v, $key, $name, $html) = @_;
+    my ($v, $key, $name, $body) = @_;
     my $url = "docs/$v/" . ($key ? "$key/" : '');
     (my $id = $url) =~ s{/}{-}g;
-    my $file = "data/html/$id.html";
-    write_file($file, $html);
+    my $config = $key eq 'config';
+    my $file = $config ? "static/search/config/$v.json" : "data/html/$id.html";
+    write_file($file, $body);
     my @aliases;
     push @aliases, $url =~ s{^docs/[^/]+/}{docs/latest/}r if $v eq $latest;
     push @aliases, $url =~ s{^docs/2\.2/}{docs/2.2.0/}r if $v eq '2.2';
-    my @other = grep { $_ ne $v && (!$key || $pages{$_}{$key}) } @editions;
+    my @other
+      = grep { $_ ne $v && (!$key || $config || $pages{$_}{$key}) } @editions;
     my %meta = (
         body   => $file, version => $v, other => \@other,
         suffix => $key ? "$key/" : '',
-        source => $key
+        source => $key && !$config
         ? "blob/$commit{$v}/$pages{$v}{$key}"
         : "tree/$commit{$v}",
     );
@@ -373,11 +439,12 @@ sub page {
 
 sub edition {
     my ($v) = @_;
-    my (%lists, @search);
+    my (%lists, @search, @directives);
     for my $key (sort keys %{ $pages{$v} }) {
         my @topics;
         my $html = render($v, $key, \@topics);
         my $name = title($key);
+        push @directives, directives($key, $html);
         my $section = $key =~ m{^man/.*\.([1358](?:pm|z)?)$} ? $1 : 'guide';
         my $link = qq{<a href="$key/">$name</a>};
         $lists{$section} .= "<li>$link</li>\n";
@@ -421,6 +488,10 @@ sub edition {
         $index
           .= qq{<h2 id="man$sec">$sections{$sec} ($sec)</h2><ul class="names">$lists{$sec}</ul>};
     }
+    page(
+        $v, 'config', 'Configuration reference',
+        configuration($v, \@directives),
+    );
     page($v, '', "INN $v", $index);
     write_file("static/search/$v.json", $json->encode(\@search));
     printf "%-8s %3d documents  %.12s\n", $v, scalar keys %{ $pages{$v} },
@@ -432,6 +503,7 @@ for my $dir ('data/html', 'content/reference', 'static/search') {
     remove_tree($dir);
     make_path($dir);
 }
+make_path('static/search/config');
 for my $v (keys %announcements) {
     die "No release notes for announcement $v\n" unless $pages{$v}{news};
 }

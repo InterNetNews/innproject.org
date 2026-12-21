@@ -1,0 +1,27 @@
+{% set groups = load_data(path=page.extra.body) %}
+<p>Look up a directive in the INN {{ version }} manuals. Each link goes to its definition.</p>
+<form id="filter" role="search" hidden>
+  <label for="directive">Filter by directive or file</label>
+  <div>
+    <input id="directive" type="search" placeholder="pathdb or readers.conf" autocomplete="off">
+    <button class="button" type="reset">Clear</button>
+  </div>
+  <span role="status"></span>
+</form>
+<nav class="letters" aria-label="Directives by first letter">
+{% for letter, entries in groups %}<a href="#{{ letter }}">{{ letter }}</a>{% endfor %}
+</nav>
+<div id="directives">
+  {% for letter, entries in groups %}
+  <section>
+    <h2 id="{{ letter }}">{{ letter }}</h2>
+    <ul>
+      {% for item in entries %}
+      <li><a href="{{ edition | safe }}{{ item.href | safe }}"><code>{{ item.name }}</code></a>
+        <span>{{ item.file }}{% if item.scope %} ({{ item.scope }}){% endif %}</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>
+<script src="{{ root | safe }}config.js" defer></script>

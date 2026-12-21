@@ -28,14 +28,21 @@
 {% endif %}
 {% endif %}
 <h1>{{ page.title }}{% if not page.extra.suffix %} documentation{% endif %}</h1>
-{% if not page.extra.suffix %}{% include "search.html" %}{% endif %}
+{% if not page.extra.suffix %}
+{% include "search.html" %}
+<p><a href="config/">Configuration reference</a></p>
+{% endif %}
 <article class="{% if page.extra.suffix %}manual{% else %}catalogue{% endif %}">
 {% if page.extra.suffix == "faq/" %}
 <p>This edition of <a href="https://www.eyrie.org/~eagle/faqs/inn.html">Russ Allbery’s INN 2.x FAQ</a>
 comes from the INN {{ version }} source tree. Some answers refer to older releases.
 For help today, see the <a href="{{ root | safe }}community/">community page</a>.</p>
 {% endif %}
+{% if page.extra.suffix == "config/" %}
+{% include "config.html" %}
+{% else %}
 {{ load_data(path=page.extra.body, format="plain") | safe }}
+{% endif %}
 </article>
 <p><a href="#main">Back to top ↑</a></p>
 {% endblock %}

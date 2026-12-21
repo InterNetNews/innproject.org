@@ -115,6 +115,11 @@ form small, form [role=status] { display: block; color: var(--muted); font-size:
 form [role=status]:not(:empty) { margin-top: .6rem }
 .direct { padding: .75rem 1rem; background: var(--wash); border-left: 3px solid var(--accent) }
 .direct a { font: bold 1.05rem var(--mono); margin-left: .5rem }
+.letters { gap: .4rem 1rem; padding: .65rem 0; border-block: 1px solid var(--rule); font-weight: bold }
+#directives h2 { margin: 1.3rem 0 .5rem; border-bottom: 1px solid var(--rule) }
+#directives ul { padding: 0; list-style: none; columns: 2 21rem; margin: 0 }
+#directives li { break-inside: avoid; margin-bottom: .2rem }
+#directives span { color: var(--muted); font-size: .97rem }
 .results { overflow-wrap: anywhere }
 .results li { margin-bottom: .6rem }
 @media (max-width: 61rem) {
