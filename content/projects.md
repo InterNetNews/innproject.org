@@ -4,22 +4,49 @@ title = "Related projects"
 
 ## Newsgroups and hierarchies
 
-[Usenet Hierarchies](https://github.com/InterNetNews/usenet-hierarchies)
-collects information about newsgroups and their hierarchies. The project
-provides access over the web and through the Netnews Administration
+Browse the [Usenet Hierarchy Directory](https://usenet.blueworldhosting.com/hierarchies/)
+to look up newsgroups and see which hierarchies are managed. The
+[Usenet Hierarchies project](https://github.com/InterNetNews/usenet-hierarchies)
+also makes this information available through the Netnews Administration
 System (NAS) protocol.
 
 ## Filtering
 
-INN can call a filter when an article arrives. See the
-[Perl hooks](../docs/latest/hook-perl/) and
+[innd(8)](../docs/latest/man/innd.8/) can filter articles that arrive from
+peers. [nnrpd(8)](../docs/latest/man/nnrpd.8/) can filter articles that
+local readers post.
+
+* [cleanfeed-ng](https://github.com/infybofh/cleanfeed-ng) filters spam
+  and excessive multiposting on incoming feeds using INN’s Perl interface.
+  It continues development of [Cleanfeed](https://github.com/crooks/cleanfeed),
+  the original Perl filter.
+* [PyClean](https://github.com/crooks/PyClean) is a Python filter based
+  on Cleanfeed. It examines articles arriving at innd.
+* [Postfilter-NG](https://github.com/infybofh/postfilter-ng) checks articles
+  submitted to nnrpd. Its audit mode lets administrators see which posts
+  a rule would reject before enabling it.
+
+See the [Perl hooks](../docs/latest/hook-perl/) and
 [Python hooks](../docs/latest/hook-python/) for the interfaces and examples.
 
-[PyClean](https://github.com/crooks/PyClean) is a Python news filter based
-on Cleanfeed. It uses INN’s Python interface to examine incoming articles.
+## Peering and feeds {#feeds}
 
-## Feeds
+* [GUP](https://github.com/rfc1036/gup) lets peers request changes to
+  their subscriptions. See [newsfeeds(5)](../docs/latest/man/newsfeeds.5/)
+  for the subscription patterns INN uses to select articles.
+* [innduct](https://www.chiark.greenend.org.uk/ucgi/~ian/git-manpage/innduct.git/innduct.8)
+  streams articles to a peer as an alternative to
+  [innfeed(8)](../docs/latest/man/innfeed.8/).
+* [suck](https://github.com/lazarus-pkgs/suck) retrieves articles over
+  an NNTP reader connection and sends local posts upstream. It can serve
+  a small site without a dedicated news feed.
 
-[GUP](https://github.com/rfc1036/gup) lets peers request changes to
-their subscriptions. See [newsfeeds(5)](../docs/latest/man/newsfeeds.5/)
-for the subscription patterns INN uses to select articles.
+## Web interfaces
+
+[NewsPortal](https://gitlab.com/yamo-nntp/newsportal) is a PHP web client
+that lets people read and post articles through an NNTP server such as INN.
+
+---
+
+Third-party tools are maintained independently. Please send questions and
+bug reports to the maintainers of the relevant project.
