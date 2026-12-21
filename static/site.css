@@ -111,6 +111,10 @@ form { margin: 1.5rem 0 }
 form label { display: block; font-weight: bold }
 form div { display: flex; max-width: 38rem; margin: .45rem 0; gap: .5rem }
 input { min-width: 0; flex: 1; font: inherit; padding: .4rem; border: 1px solid var(--muted); background: var(--paper); color: var(--ink) }
+form small, form [role=status] { display: block; color: var(--muted); font-size: 1rem }
+form [role=status]:not(:empty) { margin-top: .6rem }
+.direct { padding: .75rem 1rem; background: var(--wash); border-left: 3px solid var(--accent) }
+.direct a { font: bold 1.05rem var(--mono); margin-left: .5rem }
 .results { overflow-wrap: anywhere }
 .results li { margin-bottom: .6rem }
 @media (max-width: 61rem) {

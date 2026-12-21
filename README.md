@@ -42,7 +42,8 @@ to test the project subdirectory. Both BSD make and GNU make work.
   templates/. The download page loads its packaging status badge from
   Repology. All other assets are local. The manuals work without
   JavaScript. Enabling it adds full-text search and keeps the selected
-  section when switching between editions.
+  section when switching between editions. Search accepts
+  `man 5 inn.conf`, `inn.conf(5)` and `inn.conf` for direct lookup.
 * Edit manuals in the INN repository. The renderer reads release tags and
   remote-tracking branches, independently of the checked-out branch.
   Corrections to the conversion of historical documents belong in

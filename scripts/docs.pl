@@ -384,7 +384,7 @@ sub edition {
         if (@topics) {
             push @search, @topics;
         } else {
-            my @terms = $html =~ /<dt id="([\w.-]+)">/g;
+            my @terms = $html =~ /<dt id="([\w.-]+(?::[\w.:-]*)?)">/g;
             push @search, [$name, "$key/", plain($html), \@terms];
         }
         my @toc;
