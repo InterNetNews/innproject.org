@@ -40,8 +40,9 @@ to test the project subdirectory. Both BSD make and GNU make work.
 
 * Edit the project pages under content/ and the shared layout under
   templates/. The download page loads its packaging status badge from
-  Repology. All other assets are local. Only the optional full-text
-  search needs JavaScript.
+  Repology. All other assets are local. The manuals work without
+  JavaScript. Enabling it adds full-text search and keeps the selected
+  section when switching between editions.
 * Edit manuals in the INN repository. The renderer reads release tags and
   remote-tracking branches, independently of the checked-out branch.
   Corrections to the conversion of historical documents belong in

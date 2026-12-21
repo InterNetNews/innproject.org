@@ -11,13 +11,21 @@
 </nav>
 {% if version != latest %}
 <p class="notice">{% if version == "current" %}Development branch ({{ versions.current }}). These features may change before release.{% elif version == "stable" %}Maintenance branch ({{ versions.stable }}). Includes changes since the last release.{% else %}Archived documentation for INN {{ version }}.{% endif %}
-  <a href="{{ release | safe }}{% if latest in page.extra.other %}{{ page.extra.suffix | safe }}{% endif %}">Latest release ({{ latest }})</a>
+  {% if latest in page.extra.other %}
+  <a class="same-page" href="{{ release | safe }}{{ page.extra.suffix | safe }}">Latest release ({{ latest }})</a>
+  {% else %}
+  <a href="{{ release | safe }}">Latest release ({{ latest }})</a>
+  {% endif %}
 </p>
 {% endif %}
 {% if page.extra.other %}
 <details class="editions"><summary>Other versions</summary>
 {% for ver in page.extra.other %}<a href="{{ docs | safe }}{{ ver }}/{{ page.extra.suffix | safe }}">{{ ver }}</a> {% endfor %}
 </details>
+{% if page.extra.suffix %}
+<p class="notice" id="missing-section" hidden>This edition has no matching section. Choose another edition under <b>Other versions</b> to look for it there.</p>
+<script src="{{ root | safe }}versions.js" defer></script>
+{% endif %}
 {% endif %}
 <h1>{{ page.title }}{% if not page.extra.suffix %} documentation{% endif %}</h1>
 {% if not page.extra.suffix %}{% include "search.html" %}{% endif %}
