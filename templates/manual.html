@@ -30,7 +30,7 @@
 <h1>{{ page.title }}{% if not page.extra.suffix %} documentation{% endif %}</h1>
 {% if not page.extra.suffix %}
 {% include "search.html" %}
-<p><a href="config/">Configuration reference</a></p>
+<p><a href="config/">Configuration reference</a> · <a href="{{ root | safe }}compare/?to={{ version }}">Compare configurations</a></p>
 {% endif %}
 <article class="{% if page.extra.suffix %}manual{% else %}catalogue{% endif %}">
 {% if page.extra.suffix == "faq/" %}

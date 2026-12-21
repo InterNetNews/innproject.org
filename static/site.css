@@ -120,6 +120,12 @@ form [role=status]:not(:empty) { margin-top: .6rem }
 #directives ul { padding: 0; list-style: none; columns: 2 21rem; margin: 0 }
 #directives li { break-inside: avoid; margin-bottom: .2rem }
 #directives span { color: var(--muted); font-size: .97rem }
+#compare:not([hidden]) { display: flex; align-items: end; flex-wrap: wrap; gap: .8rem 1.3rem }
+#compare select { display: block; background: var(--paper); color: var(--ink); border: 1px solid var(--muted); padding: .5rem; font: 1rem var(--mono) }
+#changes li { margin: .45rem 0; font-size: 1.03rem }
+#changes span a:first-child { font: 1rem var(--mono) }
+#renames { border-top: 1px solid var(--rule); padding: .8rem 0 }
+#renames ul ul { margin: .2rem 0 .5rem }
 .results { overflow-wrap: anywhere }
 .results li { margin-bottom: .6rem }
 @media (max-width: 61rem) {

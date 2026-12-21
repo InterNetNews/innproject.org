@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="prose">
+  <h1>{{ page.title }}</h1>
+  {{ page.content | safe }}
+  <form id="compare" method="get" data-root="{{ root | safe }}" hidden>
+    {% for field in ["from", "to"] %}
+    <label>{{ field | capitalize }}
+      <select name="{{ field }}">
+        {% for version in versions.releases %}<option value="{{ version }}">INN {{ version }}</option>{% endfor %}
+        <option value="stable">STABLE</option>
+        <option value="current">CURRENT</option>
+      </select>
+    </label>
+    {% endfor %}
+    <button class="button">Compare</button>
+  </form>
+  <div id="changes" aria-live="polite"></div>
+  <noscript><p>Enable JavaScript to compare two versions, or browse the
+    <a href="{{ release | safe }}config/">configuration reference</a> for each edition.</p></noscript>
+  <details id="renames">
+    <summary>Documented renames and moves</summary>
+    <ul>
+    {% set renames = load_data(path="data/renames.json") %}
+    {% for rule in renames %}
+      <li data-before="{{ rule.before }}" data-after="{{ rule.after }}">
+        <a href="{{ release | safe }}news/#{{ rule.section }}">{{ rule.before }}{% if rule.before != rule.after %} → {{ rule.after }}{% endif %}</a>
+        {% if rule.names %}
+        <ul>
+          {% for old, new in rule.names %}
+          <li data-old="{{ old }}" data-new="{{ new }}"><code>{{ old }}</code> → <code>{{ new }}</code></li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+        {% if rule.note %}<span>{{ rule.note }}</span>{% endif %}
+      </li>
+    {% endfor %}
+    </ul>
+  </details>
+</article>
+<script src="{{ root | safe }}compare.js" defer></script>
+{% endblock %}

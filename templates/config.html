@@ -1,5 +1,6 @@
 {% set groups = load_data(path=page.extra.body) %}
-<p>Look up a directive in the INN {{ version }} manuals. Each link goes to its definition.</p>
+<p>Look up a directive in the INN {{ version }} manuals. Each link goes to its definition.
+<a href="{{ root | safe }}compare/?to={{ version }}">Compare with another version</a>.</p>
 <form id="filter" role="search" hidden>
   <label for="directive">Filter by directive or file</label>
   <div>

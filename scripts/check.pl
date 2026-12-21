@@ -63,6 +63,7 @@ sub read_json {
     return decode_json(do { local $/; <$in> });
 }
 
+my %directives;
 for my $file (glob 'public/search/*.json') {
     my ($v) = $file =~ m{/([^/]+)\.json$};
     my $entries = read_json($file);
@@ -75,15 +76,32 @@ for my $file (glob 'public/search/*.json') {
         }
     }
 
+    # The comparison fetches these indexes at run time.
     my $groups = read_json("public/search/config/$v.json");
     my $found;
     for my $rows (values %$groups) {
         for my $row (@$rows) {
             check("docs/$v/index.html", $row->{href});
+            $directives{ $row->{file} }{ $row->{name} } = 1;
             $found = 1 if $row->{file} eq 'inn.conf';
         }
     }
     die "No inn.conf entries for $v\n" unless $found;
+}
+
+# Both sides of a documented rename must occur in the archive.
+for my $rule (@{ read_json('data/renames.json') }) {
+    my ($before, $after, $names) = @{$rule}{ qw(before after names) };
+    for my $file ($before, $after) {
+        die "Unknown configuration file $file\n" unless $directives{$file};
+    }
+    next unless $names;
+    for my $old (keys %$names) {
+        my $new = $names->{$old};
+        die "Unknown $before directive $old\n"
+          unless $directives{$before}{$old};
+        die "Unknown $after directive $new\n" unless $directives{$after}{$new};
+    }
 }
 
 for my $path (sort keys %targets) {

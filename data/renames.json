@@ -1,0 +1,38 @@
+[
+  {
+    "before": "incoming.conf",
+    "after": "incoming.conf",
+    "names": {"nolist": "list", "noresendid": "resendid"},
+    "section": "Upgrading-from-2.6-to-2.7",
+    "note": "The boolean meaning is reversed."
+  },
+  {
+    "before": "readers.conf",
+    "after": "readers.conf",
+    "names": {"require_ssl": "require_encryption"},
+    "section": "Upgrading-from-2.6-to-2.7"
+  },
+  {
+    "before": "inn.conf",
+    "after": "inn.conf",
+    "names": {"addnntppostingdate": "addinjectiondate", "addnntppostinghost": "addinjectionpostinghost"},
+    "section": "Upgrading-from-2.5-to-2.6"
+  },
+  {
+    "before": "radius.conf",
+    "after": "inn-radius.conf",
+    "section": "Changes-in-2.5.4-2014-05-17"
+  },
+  {
+    "before": "inn.conf",
+    "after": "inn.conf",
+    "names": {"nntpactsync": "incominglogfrequency"},
+    "section": "Upgrading-from-2.4-to-2.5"
+  },
+  {
+    "before": "sasl.conf",
+    "after": "inn.conf",
+    "names": {"tls_ca_file": "tlscafile", "tls_ca_path": "tlscapath", "tls_cert_file": "tlscertfile", "tls_key_file": "tlskeyfile"},
+    "section": "Upgrading-from-2.4-to-2.5"
+  }
+]

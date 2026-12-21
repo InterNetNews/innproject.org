@@ -42,7 +42,7 @@ to test the project subdirectory. Both BSD make and GNU make work.
   templates/. The download page loads its packaging status badge from
   Repology. All other assets are local. The manuals and alphabetical
   configuration indexes work without JavaScript. Enabling it adds
-  full-text search, filtering, and keeps the
+  full-text search, filtering and version comparisons, and keeps the
   selected section when switching between editions. Search accepts
   `man 5 inn.conf`, `inn.conf(5)` and `inn.conf` for direct lookup.
 * Edit manuals in the INN repository. The renderer reads release tags and
@@ -59,7 +59,12 @@ to test the project subdirectory. Both BSD make and GNU make work.
   STABLE and CURRENT, in that order of preference. Add a short topic
   description to content/upgrade.md for a new release series.
 * The configuration index at /docs/VERSION/config/ comes from definition
-  lists in section 5 of that edition's manuals.
+  lists in section 5 of that edition's manuals. The comparison at /compare/
+  reads the same indexes from static/search/config/. It compares names
+  and scopes, so a documentation change alone can affect the results.
+  Record confirmed renames and moves in data/renames.json with the
+  relevant heading ID from the latest release notes. Omit the names
+  mapping when only the file changed names.
 * Each tag has permanent URLs under /docs/VERSION/. The first release
   supplies /docs/latest/. Tags 2.2 and 2.2.0 share a tree. The latter
   redirects to 2.2. The two moving editions are /docs/stable/ and
