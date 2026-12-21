@@ -28,7 +28,9 @@ Package installations can skip the compilation steps.
 3. **Forward it.** [newsfeeds(5)](../docs/latest/man/newsfeeds.5/)
    selects articles for each destination. For streaming feeds,
    [innfeed.conf(5)](../docs/latest/man/innfeed.conf.5/) describes the
-   connections to the receiving servers.
+   connections to the receiving servers. Julien Élie shows
+   [how to set up an NNTP peer with innfeed](https://www.youtube.com/watch?v=71ENBZTL0YY)
+   in a video on YouTube.
 4. **Serve readers.** [readers.conf(5)](../docs/latest/man/readers.conf.5/)
    controls who can read and post through nnrpd.
 
