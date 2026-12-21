@@ -33,11 +33,13 @@ sub check {
 }
 
 sub inspect {
-    return unless -f $_ && /\.html$/;
+    my $feed = $_ eq 'public/atom.xml';
+    return unless -f $_ && ($feed || /\.html$/);
     (my $file = $_) =~ s{^public/}{};
-    $count++;
+    $count++ unless $feed;
     my $headings = 0;
     my $parser = HTML::Parser->new(api_version => 3);
+    $parser->xml_mode(1) if $feed;
     $parser->handler(
         start => sub {
             my ($tag, $attr) = @_;

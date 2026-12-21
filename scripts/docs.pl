@@ -62,8 +62,14 @@ sub as_text {
       // decode('ISO-8859-1', $bytes);
 }
 
-open my $config, '<', 'data/versions.json' or die $!;
-my $versions = decode_json(do { local $/; <$config> });
+sub read_data {
+    my ($name) = @_;
+    open my $in, '<', "data/$name.json" or die "$name: $!";
+    return decode_json(do { local $/; <$in> });
+}
+
+my $versions = read_data('versions');
+my %announcements = map { $_->{version} => $_ } @{ read_data('news') };
 my $latest = $versions->{releases}[0];
 my @editions = (@{ $versions->{releases} }, 'stable', 'current');
 my (%files, %commit, %pages);
@@ -306,6 +312,11 @@ sub page {
     );
     my $md = "+++\ntemplate = \"manual.html\"\npath = \"$url\"\n";
     $md .= 'title = ' . $json->encode($name) . "\n";
+    # Only dated announcements belong in Zola's project news feed.
+    if ($key eq 'news' && (my $item = $announcements{$v})) {
+        $md .= "date = $item->{date}\n";
+        $md .= 'description = ' . $json->encode($item->{summary}) . "\n";
+    }
     $md .= 'aliases = ' . $json->encode(\@aliases) . "\n[extra]\n";
     $md .= "$_ = " . $json->encode($meta{$_}) . "\n" for sort keys %meta;
     write_file("content/reference/$id.md", $md . "+++\n");
@@ -362,6 +373,9 @@ inventory($_) for @editions;
 for my $dir ('data/html', 'content/reference', 'static/search') {
     remove_tree($dir);
     make_path($dir);
+}
+for my $v (keys %announcements) {
+    die "No release notes for announcement $v\n" unless $pages{$v}{news};
 }
 edition($_) for @editions;
 close $in;

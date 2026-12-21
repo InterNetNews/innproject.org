@@ -12,6 +12,7 @@
   <title>{% block title %}{% if page %}{{ page.title }} | {% endif %}InterNetNews{% endblock %}</title>
   <meta name="description" content="{% if page and page.description %}{{ page.description }}{% else %}{{ config.description }}{% endif %}">
   {% if current_url %}<link rel="canonical" href="{{ current_url | safe }}">{% endif %}
+  <link rel="alternate" type="application/atom+xml" title="InterNetNews project news" href="{{ root | safe }}atom.xml">
   <link rel="icon" href="{{ root | safe }}inn.svg" type="image/svg+xml">
   <link rel="stylesheet" href="{{ root | safe }}site.css">
 </head>

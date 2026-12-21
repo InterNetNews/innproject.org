@@ -30,7 +30,8 @@
   <section>
     <h2>Project news</h2>
     {% include "news-list.html" %}
-    <a class="more" href="{{ root | safe }}news/">Release history →</a>
+    <div class="more"><a href="{{ root | safe }}news/">Release history →</a>
+      &nbsp;·&nbsp; <a href="{{ root | safe }}atom.xml">Atom feed</a></div>
   </section>
 </div>
 <div class="resources">

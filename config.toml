@@ -3,3 +3,4 @@ title = "InterNetNews"
 description = "INN is a free, open source Usenet news server for Unix systems."
 compile_sass = false
 build_search_index = false
+generate_feeds = true
