@@ -1,8 +1,7 @@
 # InterNetNews website
 
-The source of [innproject.org](https://innproject.org/). The initial
-[GitHub Pages address](https://internetnews.github.io/innproject.org/)
-works before the domain is connected.
+This repository builds [innproject.org](https://innproject.org/), the
+official InterNetNews website.
 
 Zola renders the site. Perl reads the manuals directly from Git objects in
 [InterNetNews/inn](https://github.com/InterNetNews/inn). It uses
@@ -18,7 +17,8 @@ net/p5-URI. On Ubuntu, see the Pages workflow for the packages and Zola
 release.
 
 Use a full clone of INN next to this checkout, including release tags and
-the remote branches named in data/versions.json.
+the remote branches named in data/versions.json. Both BSD make and GNU
+make work.
 
     git clone https://github.com/InterNetNews/inn.git ../inn
     make check
@@ -32,9 +32,7 @@ remote is called gh, for example, run
     make serve INN=../inn INN_REMOTE=gh
 
 Open the local URL printed by Zola. After generating the manuals once,
-run zola serve directly when editing templates, CSS or Markdown.
-Use make check BASE_URL=https://internetnews.github.io/innproject.org
-to test the project subdirectory. Both BSD make and GNU make work.
+run `zola serve` directly when editing templates, CSS or Markdown.
 
 ## Maintenance
 
@@ -104,13 +102,11 @@ appropriate.
 
 ## Publishing
 
-Select GitHub Actions as the Pages source. Pull requests build and check
-the site. Pushes to main and manual runs on main also deploy. The daily
-run skips deployment when the three source revisions are unchanged.
+The [Website workflow](.github/workflows/pages.yml) runs `make check`
+on pull requests. Pushes to `main` and manual runs on `main` also
+publish the site through GitHub Pages.
 
-For the domain cutover, verify innproject.org under the organization's
-Pages settings, then set the repository's Pages custom domain. Configure
-the apex and www records following the
-[GitHub Pages instructions](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site).
-Run the Website workflow on main to rebuild with the new base URL. Enable
-HTTPS enforcement once the certificate is ready.
+The daily run compares the website, STABLE and CURRENT revisions with
+[revisions.txt](https://innproject.org/revisions.txt). It rebuilds and
+publishes the site when any of them changes. To publish a manual update
+sooner, run the Website workflow on `main`.

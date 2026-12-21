@@ -19,9 +19,6 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    permissions:
-      contents: read
-      pages: read
     outputs:
       publish: ${{ steps.revisions.outputs.publish }}
     steps:
@@ -35,20 +32,15 @@ jobs:
           path: inn
           fetch-depth: 0
           persist-credentials: false
-      - id: pages
-        if: github.event_name != 'pull_request'
-        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: Check for new INN revisions
         id: revisions
-        env:
-          BASE_URL: ${{ steps.pages.outputs.base_url }}
         run: |
           git -C website rev-parse HEAD > revisions.txt
           for branch in $(jq -r '.stable, .current' website/data/versions.json); do
             git -C inn rev-parse "refs/remotes/origin/$branch" >> revisions.txt
           done
           if [ "$GITHUB_EVENT_NAME" = schedule ] &&
-             curl -fsSL --max-time 20 "$BASE_URL/revisions.txt" | cmp -s - revisions.txt; then
+             curl -fsSL --max-time 20 https://innproject.org/revisions.txt | cmp -s - revisions.txt; then
             echo "The deployed revisions are current."
           else
             echo "publish=true" >> "$GITHUB_OUTPUT"
@@ -63,10 +55,8 @@ jobs:
           tar -xzf zola.tar.gz zola
       - name: Build the site and check internal links
         if: steps.revisions.outputs.publish
-        env:
-          BASE_URL: ${{ steps.pages.outputs.base_url || 'https://internetnews.github.io/innproject.org' }}
         run: |
-          make -C website check ZOLA=../zola BASE_URL="$BASE_URL"
+          make -C website check ZOLA=../zola
           cp revisions.txt website/public/
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: steps.revisions.outputs.publish && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
