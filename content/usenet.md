@@ -35,6 +35,12 @@ To see which groups your server carries, check [active(5)](../docs/latest/man/ac
 The [newsgroups(5)](../docs/latest/man/newsgroups.5/) file gives their
 one-line descriptions.
 
+[RFC 4707](https://www.rfc-editor.org/rfc/rfc4707) describes the experimental
+Netnews Administration System (NAS). Julien Élie’s
+[hierarchy database](https://github.com/InterNetNews/usenet-hierarchies/tree/main/nas)
+uses the field names defined in that protocol. For example, `Rules` points
+to a hierarchy’s procedures for creating, renaming or removing newsgroups.
+
 For more on running a hierarchy, see Russ Allbery’s
 [Usenet Hierarchy Administration FAQ](https://www.eyrie.org/~eagle/faqs/usenet-hier.html)
 and his notes on [Big Eight hierarchy maintenance](https://www.eyrie.org/~eagle/big-8/).
@@ -50,11 +56,13 @@ The Network News Transfer Protocol (NNTP) carries articles between servers
 and connects newsreaders to servers.
 
 * [RFC 3977](https://www.rfc-editor.org/rfc/rfc3977) defines NNTP.
+* [RFC 4642](https://www.rfc-editor.org/rfc/rfc4642) defines the `STARTTLS`
+  extension. [RFC 8143](https://www.rfc-editor.org/rfc/rfc8143) updates
+  its recommendations for using TLS with NNTP.
 * [RFC 4643](https://www.rfc-editor.org/rfc/rfc4643) covers authentication.
 * [RFC 4644](https://www.rfc-editor.org/rfc/rfc4644) describes streaming feeds.
 * [RFC 6048](https://www.rfc-editor.org/rfc/rfc6048) extends the `LIST` command.
 * [RFC 8054](https://www.rfc-editor.org/rfc/rfc8054) defines the `COMPRESS` extension.
-* [RFC 8143](https://www.rfc-editor.org/rfc/rfc8143) covers TLS with NNTP.
 
 The Netnews standards describe the articles themselves and how servers
 handle them.
@@ -62,6 +70,8 @@ handle them.
 * [RFC 5536](https://www.rfc-editor.org/rfc/rfc5536) defines the article format.
 * [RFC 5537](https://www.rfc-editor.org/rfc/rfc5537) describes how articles
   move through the network.
+* [RFC 5538](https://www.rfc-editor.org/rfc/rfc5538) defines the `news:`
+  and `nntp:` URI schemes for referring to newsgroups and articles.
 * [RFC 8315](https://www.rfc-editor.org/rfc/rfc8315) defines the
   `Cancel-Lock` and `Cancel-Key` header fields.
 

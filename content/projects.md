@@ -8,8 +8,14 @@ Browse the [Usenet Hierarchy Directory](https://usenet.blueworldhosting.com/hier
 to look up newsgroups and see which hierarchies are managed. Julien Élie
 created the original directory. The
 [Usenet Hierarchies project](https://github.com/InterNetNews/usenet-hierarchies)
-also makes this information available through the Netnews Administration
-System (NAS) protocol.
+maintains the site and its data.
+
+Julien based the
+[hierarchy database](https://github.com/InterNetNews/usenet-hierarchies/tree/main/nas)
+on fields from the experimental Netnews Administration System (NAS)
+protocol defined in [RFC 4707](https://www.rfc-editor.org/rfc/rfc4707).
+Some fields, including links to hierarchy charters and rules, rely on
+manual updates and may be incomplete.
 
 * Julien Élie’s [usenet-signcontrol](https://github.com/Julien-Elie/usenet-signcontrol)
   lets hierarchy administrators prepare and sign `newgroup`, `rmgroup` and
