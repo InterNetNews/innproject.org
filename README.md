@@ -47,6 +47,10 @@ run `zola serve` directly when editing templates, CSS or Markdown.
   remote-tracking branches, independently of the checked-out branch.
   Corrections to the conversion of historical documents belong in
   scripts/docs.pl.
+* The renderer lists contributed software separately in each edition.
+  It reads the POD embedded in `contrib/thdexpire.in` and
+  `contrib/tunefeed.in` where available. The 2.3 series used
+  `contrib/tunefeed` without the `.in` suffix.
 * For a new release, prepend the tag to data/versions.json and add a
   short announcement to data/news.json. Check the source tarball and
   signature at ISC. Update the stable branch when a new series opens.

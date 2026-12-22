@@ -147,6 +147,14 @@ sub inventory {
         next unless blob($v, $path) =~ /^=head1 NAME/m;
         $docs->{"man/$name.$section{$name}"} = $path;
     }
+    # Contributed scripts have no entries in the manual build rules.
+    # INN 2.3 shipped tunefeed without the later .in suffix.
+    for my $path (sort keys %$file) {
+        next unless $path =~ m{^contrib/([\w-]+)(?:\.in)?$};
+        my $name = $1;
+        next unless blob($v, $path) =~ /^=head1 NAME/m;
+        $docs->{"contrib/$name"} = $path;
+    }
     for my $path (sort keys %$file) {
         next unless $path =~ m{^(?:doc/pod/([\w.-]+)|(readme))\.pod$};
         my $name = $1 // $2;
@@ -164,7 +172,7 @@ sub inventory {
 sub title {
     my ($key) = @_;
     return $guides{$key} if exists $guides{$key};
-    $key =~ s{^man/}{};
+    $key =~ s{^(?:man|contrib)/}{};
     $key =~ s/__/::/g;
     $key =~ s/\.([1358](?:pm|z)?)$/($1)/;
     return $key;
@@ -242,7 +250,13 @@ sub render {
             $html =~ s{(</?h)([12])\b}{$1 . ($2 + 1)}ge;
         }
         $html =~ s{<table class="(?:head|foot)">.*?</table>}{}gs;
-    } elsif ($path =~ /\.(?:pod|in|pm)$/) {
+    } elsif ($path =~ /\.(?:pod|in|pm)$/ || $key =~ m{^contrib/}) {
+        # Older thdexpire POD sends FILES to MetaCPAN and manual references
+        # to an external site. Use the local section and this edition's pages.
+        if ($key eq 'contrib/thdexpire') {
+            $bytes =~ s{L<FILES>}{L<"FILES">}g;
+            $bytes =~ s{L<([\w.-]+\([158]\))>}{$1}g;
+        }
         my $pod = Pod::Simple::XHTML->new;
         $pod->html_header('');
         $pod->html_footer('');
@@ -278,6 +292,7 @@ sub render {
     # INN generally spells man references as plain text. Only link pages
     # present in this edition, and leave examples and existing links alone.
     my $prefix = $key =~ m{^man/} ? '../' : '../man/';
+    $prefix = '../../man/' if $key =~ m{^contrib/};
     $html
       =~ s{(?:<pre\b.*?</pre>|<code\b.*?</code>|<a\b.*?</a>|<[^>]+>)(*SKIP)(*F)|(?<![\w.-])([\w.-]+)\(([1358](?:pm|z)?)\)}{
         exists $pages{$v}{"man/$1.$2"} ? qq{<a href="$prefix$1.$2/">$1($2)</a>} : "$1($2)"
@@ -446,8 +461,10 @@ sub edition {
         my $name = title($key);
         push @directives, directives($key, $html);
         my $section = $key =~ m{^man/.*\.([1358](?:pm|z)?)$} ? $1 : 'guide';
+        $section = 'contrib' if $key =~ m{^contrib/};
         my $link = qq{<a href="$key/">$name</a>};
         $lists{$section} .= "<li>$link</li>\n";
+
         if (@topics) {
             push @search, @topics;
         } else {
@@ -487,6 +504,10 @@ sub edition {
         next unless $lists{$sec};
         $index
           .= qq{<h2 id="man$sec">$sections{$sec} ($sec)</h2><ul class="names">$lists{$sec}</ul>};
+    }
+    if ($lists{contrib}) {
+        $index .= qq{<h2 id="contrib">Contributed software</h2>}
+          . qq{<ul class="names">$lists{contrib}</ul>};
     }
     page(
         $v, 'config', 'Configuration reference',

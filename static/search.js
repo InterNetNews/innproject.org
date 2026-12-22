@@ -38,7 +38,8 @@ async function search() {
             const index = text.toLowerCase().indexOf(query);
             const heading = name.toLowerCase();
             const title = heading.includes(query);
-            const manual = path.startsWith('man/') &&
+            const contributed = path.startsWith('contrib/');
+            const manual = (path.startsWith('man/') || contributed) &&
                 (heading === query || heading.replace(/\(\w+\)$/, '') === query);
             const term = terms.find(t => t.split(':')[0].toLowerCase() === query);
             if (index < 0 && !title && !term) continue;
@@ -47,7 +48,9 @@ async function search() {
             link.href = form.dataset.edition + path;
             link.textContent = name;
             if (manual) {
-                if (direct.hidden) direct.append('Manual page');
+                if (direct.hidden) {
+                    direct.append(contributed ? 'Contributed software' : 'Manual page');
+                }
                 direct.append(' ', link);
                 direct.hidden = false;
                 continue;

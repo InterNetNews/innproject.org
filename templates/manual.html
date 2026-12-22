@@ -33,6 +33,10 @@
 <p><a href="config/">Configuration reference</a> · <a href="{{ root | safe }}compare/?to={{ version }}">Compare configurations</a></p>
 {% endif %}
 <article class="{% if page.extra.suffix %}manual{% else %}catalogue{% endif %}">
+{% if "contrib/" in page.extra.suffix %}
+<p class="notice">This program is <a href="{{ edition | safe }}#contrib">contributed software</a>.
+The INN maintainers do not provide support for it.</p>
+{% endif %}
 {% if page.extra.suffix == "faq/" %}
 <p>This edition of <a href="https://www.eyrie.org/~eagle/faqs/inn.html">Russ Allbery’s INN 2.x FAQ</a>
 comes from the INN {{ version }} source tree. Some answers refer to older releases.
