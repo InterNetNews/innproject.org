@@ -44,11 +44,13 @@ sub inspect {
     (my $file = $_) =~ s{^public/}{};
     $count++ unless $feed;
     my $headings = 0;
+    my $lists = 0;
     my $parser = HTML::Parser->new(api_version => 3);
     $parser->xml_mode(1) if $feed;
     $parser->handler(
         start => sub {
             my ($tag, $attr) = @_;
+            $lists++ if $tag eq 'ul';
             if ($tag eq 'h1' && ++$headings > 1) {
                 $bad{"$file has more than one page title"} = 1;
             }
@@ -62,7 +64,9 @@ sub inspect {
         },
         'tagname, attr',
     );
+    $parser->handler(end => sub { $lists-- if $_[0] eq 'ul' }, 'tagname');
     $parser->parse_file($_) or die "Cannot parse $_: $!";
+    $bad{"$file has unbalanced <ul> tags"} = 1 if $lists;
 }
 find({ wanted => \&inspect, no_chdir => 1 }, 'public');
 
