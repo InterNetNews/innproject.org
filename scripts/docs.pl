@@ -422,7 +422,7 @@ sub configuration {
 }
 
 sub page {
-    my ($v, $key, $name, $body, $toc) = @_;
+    my ($v, $key, $name, $body, $section, $toc) = @_;
     my $url = "docs/$v/" . ($key ? "$key/" : '');
     (my $id = $url) =~ s{/}{-}g;
     my $config = $key eq 'config';
@@ -440,7 +440,8 @@ sub page {
         ? "blob/$commit{$v}/$pages{$v}{$key}"
         : "tree/$commit{$v}",
     );
-    $meta{toc} = $toc if $toc && @$toc;
+    $meta{section} = $section if defined $section;
+    $meta{toc} = $toc if $toc && @$toc > 1;
     my $md = "+++\ntemplate = \"manual.html\"\npath = \"$url\"\n";
     $md .= 'title = ' . $json->encode($name) . "\n";
     # Only dated announcements belong in Zola's project news feed.
@@ -466,6 +467,7 @@ sub edition {
         my $link = qq{<a href="$key/">$name</a>};
         $lists{$section} .= "<li>$link</li>\n";
         push @{ $nav_items{$section} }, [$name, "$key/"];
+
         if (@topics) {
             push @search, @topics;
         } else {
@@ -490,7 +492,7 @@ sub edition {
         }
         $html
           =~ s{(<dt id="([^"]+)">)(.*?)(</dt>)}{$1$3 <a class="anchor" href="#$2" aria-label="Permalink">#</a>$4}gs;
-        page($v, $key, $name, $html, @toc > 1 ? \@toc : undef);
+        page($v, $key, $name, $html, $section, \@toc);
     }
     my $index
       = "<h2>Guides and project files</h2><ul class=\"names\">$lists{guide}</ul>";
@@ -521,7 +523,7 @@ sub edition {
     write_file("data/html/nav-$v.json", $json->encode(\@nav));
     page(
         $v, 'config', 'Configuration reference',
-        configuration($v, \@directives),
+        configuration($v, \@directives), '5',
     );
     page($v, '', "INN $v", $index);
     write_file("static/search/$v.json", $json->encode(\@search));

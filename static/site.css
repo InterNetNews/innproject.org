@@ -119,17 +119,47 @@ time { padding-top: .21rem; color: var(--accent); font: .95rem/1.4 var(--mono) }
 .flow figcaption { margin-top: .8rem; color: var(--muted); font-size: 1rem }
 .prose .news { margin-top: 2rem }
 
-/* === 3-PANE WIDE MANUAL LAYOUT & SANS/MONO TYPEFACE === */
+/* Keep the contents ahead of the text when the sidebars fold away. */
 .manual-layout {
-    display: grid;
-    grid-template-columns: 17.5rem minmax(0, 1fr);
-    gap: 0 2.25rem;
-    align-items: start;
     padding-top: .85rem;
-    font: 15.5px/1.6 var(--sans);
+    font: .97rem/1.6 var(--sans);
 }
-.manual-layout.has-toc {
-    grid-template-columns: 17.5rem minmax(0, 1fr) 15.5rem;
+.manual-nav { grid-area: nav }
+.manual-toc { grid-area: toc }
+.manual-body { grid-area: body; min-width: 0 }
+@media screen and (min-width: 68rem) {
+    .manual-layout {
+        display: grid;
+        grid-template-columns: 16.5rem minmax(0, 1fr);
+        grid-template-areas: "nav body";
+        column-gap: 2rem;
+        align-items: start;
+    }
+    .manual-layout.has-toc {
+        grid-template-areas: "nav toc" "nav body";
+        grid-template-rows: auto 1fr;
+    }
+    /* Keep the edition links and filter above the scrolling list. */
+    .nav-groups { max-height: max(8rem, 100vh - 14rem); overflow-y: auto }
+}
+@media screen and (min-width: 68rem) and (min-height: 24rem) {
+    .manual-nav { position: sticky; top: .85rem }
+}
+@media screen and (min-width: 84rem) {
+    .manual-layout.has-toc {
+        grid-template-columns: 17.5rem minmax(0, 1fr) 15.5rem;
+        grid-template-areas: "nav body toc";
+        grid-template-rows: auto;
+    }
+    .manual-toc {
+        position: sticky;
+        top: .85rem;
+        max-height: calc(100vh - 1.7rem);
+        overflow-y: auto;
+        border-left: 1px solid var(--rule);
+        padding: .5rem 0 .5rem 1rem;
+    }
+    .manual-toc .toc { border: 0; padding: 0 }
 }
 .manual-nav a,
 .manual-toc a,
@@ -149,33 +179,25 @@ time { padding-top: .21rem; color: var(--accent); font: .95rem/1.4 var(--mono) }
     letter-spacing: -.025em;
 }
 .manual-layout .button { font: 600 .92rem/1.35 var(--mono) }
-.manual-nav, .manual-toc {
-    position: sticky;
-    top: .85rem;
-    max-height: calc(100vh - 1.7rem);
-    overflow-y: auto;
-}
 .manual-nav {
     background: var(--rail-bg);
     border: 1px solid var(--rule);
-    border-radius: 4px;
-    padding: .75rem .85rem 1.5rem;
+    border-radius: 3px;
+    padding: .7rem .85rem;
+    margin-bottom: .75rem;
 }
-.manual-toc {
-    border-left: 1px solid var(--rule);
-    padding: .35rem 0 1.5rem 1.15rem;
-}
-.nav-drawer > summary {
+.nav-drawer { margin: 0 }
+.nav-drawer > summary, .manual-toc .toc summary {
     font: 700 .84rem var(--mono);
     text-transform: uppercase;
     letter-spacing: .04em;
     color: var(--ink);
-    margin-bottom: .5rem;
 }
 .nav-tools {
     display: flex;
     flex-direction: column;
     gap: .2rem;
+    margin-top: .5rem;
     padding-bottom: .6rem;
     margin-bottom: .6rem;
     border-bottom: 1px solid var(--rule);
@@ -219,23 +241,17 @@ time { padding-top: .21rem; color: var(--accent); font: .95rem/1.4 var(--mono) }
     font-weight: 700;
     border-left: 3px solid var(--accent);
 }
-.manual-toc .toc { border: 0; padding: 0; margin: 0 }
-.manual-toc .toc summary {
-    font: 700 .78rem var(--mono);
-    text-transform: uppercase;
-    letter-spacing: .05em;
-    color: var(--ink);
-    margin-bottom: .45rem;
-}
+.manual-toc .toc { margin: 0 0 .75rem }
 .manual-toc ol {
     list-style: none;
-    margin: 0;
+    margin: .4rem 0 0;
     padding: 0;
     font: .81rem/1.5 var(--mono);
 }
 .manual-toc li { margin: .15rem 0 }
 .manual-toc li.sub { padding-left: .85rem; font-size: .78rem }
 .manual-toc li a {
+    overflow-wrap: anywhere;
     display: block;
     margin: 0;
     color: var(--muted);
@@ -243,7 +259,6 @@ time { padding-top: .21rem; color: var(--accent); font: .95rem/1.4 var(--mono) }
 }
 .manual-toc li a:hover { color: var(--accent); text-decoration: underline }
 
-.manual-body { min-width: 0 }
 .crumbs {
     margin: 1.5rem 0 1rem;
     gap: .4rem;
@@ -264,7 +279,7 @@ details a { display: inline-block; margin: .25rem .55rem 0 0 }
 .editions { font: .88rem var(--mono) }
 .toc { border-block: 1px solid var(--rule); padding: .5rem 0; font-size: .96rem }
 
-/* Upgraded man page rendering */
+/* Manual text */
 .manual { margin: 1rem 0 2rem; overflow-wrap: anywhere }
 .manual:not(.manual-wide) p,
 .manual:not(.manual-wide) li,
@@ -305,8 +320,7 @@ details a { display: inline-block; margin: .25rem .55rem 0 0 }
 }
 .manual dl > dt:first-child { border-top: 0; padding-top: 0; margin-top: .65rem }
 .manual dt i { color: var(--accent); font-weight: 400 }
-.manual dt .anchor { margin-left: .35rem; opacity: .45; transition: opacity .12s }
-.manual dt:hover .anchor, .manual dt:target .anchor { opacity: 1 }
+.manual dt .anchor { margin-left: .35rem }
 .manual dd { margin: .3rem 0 0 1.35rem }
 .manual :target {
     background: var(--target-bg);
@@ -318,7 +332,7 @@ details a { display: inline-block; margin: .25rem .55rem 0 0 }
 .anchor { text-decoration: none; font: .86rem var(--mono); color: var(--muted) }
 .permalink { color: inherit; text-decoration: none }
 pre, code, .names { font: .9em/1.55 var(--mono) }
-.manual code { background: var(--wash); padding: .08em .3em; border-radius: 3px }
+.manual :not(pre) > code { background: var(--wash); padding: .08em .3em; border-radius: 3px }
 pre { padding: .9rem 1rem; overflow: auto; background: var(--wash); tab-size: 8 }
 .manual pre {
     background: var(--rail-bg);
@@ -361,35 +375,6 @@ form [role=status]:not(:empty) { margin-top: .6rem }
 .results { overflow-wrap: anywhere }
 .results li { margin-bottom: .6rem }
 
-@media (max-width: 84rem) {
-    .manual-layout.has-toc { grid-template-columns: 16.5rem minmax(0, 1fr) }
-    .manual-toc {
-        grid-column: 2;
-        grid-row: 1;
-        position: static;
-        max-height: none;
-        border-left: 0;
-        border-bottom: 1px solid var(--rule);
-        padding: 0 0 .5rem;
-        margin-bottom: .5rem;
-    }
-    .manual-layout.has-toc .manual-nav { grid-row: 1 / span 2 }
-    .manual-layout.has-toc .manual-body { grid-column: 2; grid-row: 2 }
-}
-
-@media (max-width: 68rem) {
-    .manual-layout, .manual-layout.has-toc { grid-template-columns: 1fr; gap: 0 }
-    .manual-nav, .manual-toc {
-        position: static;
-        max-height: none;
-        margin-bottom: .75rem;
-        grid-column: auto !important;
-        grid-row: auto !important;
-    }
-    .manual-toc { border: 0; border-bottom: 1px solid var(--rule); padding: .25rem 0 .6rem }
-    .manual-layout.has-toc .manual-body { grid-column: auto; grid-row: auto }
-}
-
 @media (max-width: 61rem) {
     body { padding: 0 1.5rem }
     .news li { grid-template-columns: 1fr; gap: 0 }
@@ -424,7 +409,6 @@ form [role=status]:not(:empty) { margin-top: .6rem }
 @media print {
     body { display: block; min-height: 0; font-size: 11pt; padding: 0; max-width: none; background: white; color: black }
     .masthead nav, footer, form, details, .anchor, .skip, .source, .manual-nav, .manual-toc, .back-top { display: none }
-    .manual-layout, .manual-layout.has-toc { display: block }
     :root {
         color-scheme: light;
         --paper: white;

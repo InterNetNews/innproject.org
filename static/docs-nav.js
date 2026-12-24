@@ -1,48 +1,45 @@
-// Progressive enhancement for the manual sidebar and TOC rails.
-// Without JavaScript, all manual navigation and contents stay accessible via <details>.
+// Both disclosures work without scripting. Expand them when there is
+// room for a separate column, leaving the reader in control otherwise.
 (function () {
-    const drawer = document.querySelector('.nav-drawer');
+    const nav = document.querySelector('.manual-nav');
+    const drawer = nav.querySelector('.nav-drawer');
+    const list = nav.querySelector('.nav-groups');
     const toc = document.querySelector('.manual-toc .toc');
-    const filter = document.querySelector('.nav-filter');
-    const groups = Array.from(document.querySelectorAll('.nav-group'));
+    const active = nav.querySelector('[aria-current="page"]');
+    const initial = nav.querySelector('.nav-group[open]');
+    const filter = nav.querySelector('.nav-filter');
+    const sidebar = matchMedia('(min-width: 68rem)');
+    const contents = matchMedia('(min-width: 84rem)');
 
-    if (drawer && window.matchMedia('(max-width: 68rem)').matches) {
-        drawer.open = false;
-    }
-    if (toc && window.matchMedia('(min-width: 84rem)').matches) {
-        toc.open = true;
-    }
-
-    const active = document.querySelector('.manual-nav [aria-current="page"]');
-    if (active && drawer && drawer.open && window.matchMedia('(min-width: 68.01rem)').matches) {
-        active.scrollIntoView({ block: 'nearest' });
+    function showSidebar() {
+        drawer.open = sidebar.matches;
+        if (drawer.open && active) {
+            // Scroll only the sidebar. The window may be at a section link.
+            const bottom = Math.min(list.getBoundingClientRect().bottom, innerHeight);
+            list.scrollTop += Math.max(0, active.getBoundingClientRect().bottom - bottom + 4);
+        }
     }
 
-    if (!filter || !groups.length) return;
     filter.hidden = false;
-    const initialOpen = groups.map(g => g.open);
+    showSidebar();
+    sidebar.addEventListener('change', showSidebar);
+    if (toc) {
+        toc.open = contents.matches;
+        contents.addEventListener('change', () => { toc.open = contents.matches; });
+    }
 
+    const groups = nav.querySelectorAll('.nav-group');
     filter.addEventListener('input', () => {
-        const q = filter.value.trim().toLowerCase();
-        groups.forEach((group, i) => {
+        const query = filter.value.trim().toLowerCase();
+        list.scrollTop = 0;
+        for (const group of groups) {
             let matches = 0;
-            for (const li of group.querySelectorAll('li')) {
-                const hit = !q || li.textContent.toLowerCase().includes(q);
-                li.hidden = !hit;
-                if (hit) matches++;
+            for (const item of group.querySelectorAll('li')) {
+                item.hidden = !item.textContent.toLowerCase().includes(query);
+                if (!item.hidden) matches++;
             }
-            group.hidden = Boolean(q && !matches);
-            group.open = q ? matches > 0 : initialOpen[i];
-        });
-    });
-
-    document.addEventListener('keydown', event => {
-        if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
-        const tag = document.activeElement && document.activeElement.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-        event.preventDefault();
-        if (drawer) drawer.open = true;
-        filter.focus();
-        filter.select();
+            group.hidden = !matches;
+            group.open = query ? matches > 0 : group === initial;
+        }
     });
 })();

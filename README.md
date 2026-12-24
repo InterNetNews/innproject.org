@@ -43,6 +43,13 @@ run `zola serve` directly when editing templates, CSS or Markdown.
   full-text search, filtering and version comparisons, and keeps the
   selected section when switching between editions. Search accepts
   `man 5 inn.conf`, `inn.conf(5)` and `inn.conf` for direct lookup.
+* The manual list and table of contents use native HTML disclosures.
+  The list opens alongside the text at 68rem and the contents at 84rem.
+  Keep the breakpoints in static/docs-nav.js and static/site.css in sync.
+  Check a long manual such as inn.conf(5) with JavaScript disabled too.
+* The default theme follows the system setting. The theme selector
+  saves an explicit choice in local storage. Keep dark colors in
+  static/dark.css so they apply only on screen.
 * Edit manuals in the INN repository. The renderer reads release tags and
   remote-tracking branches, independently of the checked-out branch.
   Corrections to the conversion of historical documents belong in

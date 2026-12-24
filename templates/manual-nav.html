@@ -1,0 +1,36 @@
+{% set groups = load_data(path="data/html/nav-" ~ version ~ ".json") %}
+<aside class="manual-nav" aria-label="INN {{ version }} manuals">
+  <details class="nav-drawer">
+    <summary>INN {{ version }} manuals</summary>
+    <div class="nav-tools">
+      <a href="{{ edition | safe }}">All manuals &amp; search</a>
+      <a href="{{ edition | safe }}config/">Config reference</a>
+      <a href="{{ root | safe }}compare/?to={{ version }}">Compare versions</a>
+    </div>
+    <input type="search" class="nav-filter" placeholder="Filter manuals…" aria-label="Filter INN {{ version }} manuals" hidden>
+    <div class="nav-groups">
+      {% for group in groups %}
+      <details class="nav-group"{% if group.id == page.extra.section %} open{% endif %}>
+        <summary>{{ group.title }}</summary>
+        <ul>
+        {%- for item in group.items %}
+          <li><a href="{{ edition | safe }}{{ item[1] | safe }}"{% if item[1] == page.extra.suffix %} aria-current="page"{% endif %}>{{ item[0] }}</a></li>
+        {%- endfor %}
+        </ul>
+      </details>
+      {% endfor %}
+    </div>
+  </details>
+</aside>
+{% if page.extra.toc %}
+<aside class="manual-toc" aria-label="On this page">
+  <details class="toc">
+    <summary>On this page</summary>
+    <ol>
+    {%- for item in page.extra.toc %}
+      <li{% if item[0] == 3 %} class="sub"{% endif %}><a href="#{{ item[1] }}">{{ item[2] }}</a></li>
+    {%- endfor %}
+    </ol>
+  </details>
+</aside>
+{% endif %}
