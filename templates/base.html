@@ -14,6 +14,17 @@
   {% if current_url %}<link rel="canonical" href="{{ current_url | safe }}">{% endif %}
   <link rel="alternate" type="application/atom+xml" title="InterNetNews project news" href="{{ root | safe }}atom.xml">
   <link rel="icon" href="{{ root | safe }}inn.svg" type="image/svg+xml">
+  <script>
+    try {
+      const saved = localStorage.getItem('inn-width');
+      const isWide = saved ? saved === 'wide' : (window.screen.width >= 2560 || window.innerWidth >= 1920);
+      if (isWide) document.documentElement.dataset.width = 'wide';
+      const theme = localStorage.getItem('inn-theme');
+      if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
+      const pal = localStorage.getItem('inn-palette');
+      if (pal && ['classic', 'graphite', 'sepia', 'pine'].includes(pal)) document.documentElement.dataset.palette = pal;
+    } catch {}
+  </script>
   <link rel="stylesheet" href="{{ root | safe }}site.css">
 </head>
 <body>
@@ -26,6 +37,14 @@
       {% set prefix = root ~ slug ~ "/" %}
       <a href="{{ root | safe }}{{ slug }}/"{% if current_url and prefix in current_url %} aria-current="true"{% endif %}>{{ name }}</a>
     {% endfor %}
+    <button type="button" class="width-flip" id="width-flip" hidden title="Toggle full-width vs centered layout (auto-enabled on 4K/wide displays)"></button>
+    <button type="button" class="width-flip" id="theme-flip" hidden title="Toggle light / dark / auto theme"></button>
+    <select class="width-flip" id="palette-flip" aria-label="Color palette" title="Switch color palette" hidden>
+      <option value="classic">Palette: Classic</option>
+      <option value="graphite">Palette: Graphite</option>
+      <option value="sepia">Palette: Sepia</option>
+      <option value="pine">Palette: Pine</option>
+    </select>
   </nav>
 </header>
 <main id="main">{% block content %}{% endblock %}</main>
@@ -38,5 +57,6 @@
     <a href="{{ repo | safe }}">GitHub ↗</a>
   </nav>
 </footer>
+<script src="{{ root | safe }}layout.js" defer></script>
 </body>
 </html>

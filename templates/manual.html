@@ -3,50 +3,115 @@
 {% block content %}
 {% set version = page.extra.version %}
 {% set edition = docs ~ version ~ "/" %}
+{% set has_toc = page.extra.toc is defined and page.extra.toc | length > 1 %}
+{% if page.extra.suffix %}
+{% set nav_groups = load_data(path="data/html/nav-" ~ version ~ ".json") %}
+<div class="manual-layout{% if has_toc %} has-toc{% endif %}">
+  <aside class="manual-nav" aria-label="INN {{ version }} manuals">
+    <details class="nav-drawer" open>
+      <summary>INN {{ version }} manuals</summary>
+      <div class="nav-tools">
+        <a href="{{ edition | safe }}">All manuals &amp; search</a>
+        <a href="{{ edition | safe }}config/">Config reference</a>
+        <a href="{{ root | safe }}compare/?to={{ version }}">Compare versions</a>
+      </div>
+      <input type="search" class="nav-filter" placeholder="Filter manuals… (/)" aria-label="Filter INN {{ version }} manuals" hidden>
+      {%- for group in nav_groups %}
+      {%- set_global group_open = false %}
+      {%- for item in group.items %}
+        {%- if item[1] == page.extra.suffix %}{% set_global group_open = true %}{% endif %}
+      {%- endfor %}
+      <details class="nav-group"{% if group_open or (page.extra.suffix == "config/" and group.id == "5") %} open{% endif %}>
+        <summary>{{ group.title }}</summary>
+        <ul>
+        {%- for item in group.items %}
+          <li><a href="{{ edition | safe }}{{ item[1] | safe }}"{% if item[1] == page.extra.suffix %} aria-current="page"{% endif %}>{{ item[0] }}</a></li>
+        {%- endfor %}
+        </ul>
+      </details>
+      {%- endfor %}
+    </details>
+  </aside>
+
+  <div class="manual-body">
+    <nav class="crumbs" aria-label="Documentation">
+      <a href="{{ docs | safe }}">Documentation</a> /
+      <a href="{{ edition | safe }}">INN {{ version }}</a>
+      / {{ page.title }}
+      <a class="source" href="{{ repo | safe }}/{{ page.extra.source | safe }}">View source ↗</a>
+    </nav>
+    {% if version != latest %}
+    <p class="notice">{% if version == "current" %}Development branch ({{ versions.current }}). These features may change before release.{% elif version == "stable" %}Maintenance branch ({{ versions.stable }}). Includes changes since the last release.{% else %}Archived documentation for INN {{ version }}.{% endif %}
+      {% if latest in page.extra.other %}
+      <a class="same-page" href="{{ release | safe }}{{ page.extra.suffix | safe }}">Latest release ({{ latest }})</a>
+      {% else %}
+      <a href="{{ release | safe }}">Latest release ({{ latest }})</a>
+      {% endif %}
+    </p>
+    {% endif %}
+    {% if page.extra.other %}
+    <details class="editions"><summary>Other versions</summary>
+    {% for ver in page.extra.other %}<a href="{{ docs | safe }}{{ ver }}/{{ page.extra.suffix | safe }}">{{ ver }}</a> {% endfor %}
+    </details>
+    <p class="notice" id="missing-section" hidden>This edition has no matching section. Choose another edition under <b>Other versions</b> to look for it there.</p>
+    <script src="{{ root | safe }}versions.js" defer></script>
+    {% endif %}
+    <h1>{{ page.title }}</h1>
+    <article class="manual{% if page.extra.suffix == 'config/' %} manual-wide{% endif %}">
+    {% if "contrib/" in page.extra.suffix %}
+    <p class="notice">This program is <a href="{{ edition | safe }}#contrib">contributed software</a>.
+    The INN maintainers do not provide support for it.</p>
+    {% endif %}
+    {% if page.extra.suffix == "faq/" %}
+    <p>This edition of <a href="https://www.eyrie.org/~eagle/faqs/inn.html">Russ Allbery’s INN 2.x FAQ</a>
+    comes from the INN {{ version }} source tree. Some answers refer to older releases.
+    For help today, see the <a href="{{ root | safe }}community/">community page</a>.</p>
+    {% endif %}
+    {% if page.extra.suffix == "config/" %}
+    {% include "config.html" %}
+    {% else %}
+    {{ load_data(path=page.extra.body, format="plain") | safe }}
+    {% endif %}
+    </article>
+    <p class="back-top"><a href="#main">Back to top ↑</a></p>
+  </div>
+
+  {% if has_toc %}
+  <aside class="manual-toc" aria-label="On this page">
+    <details class="toc"{% if page.extra.suffix == "faq/" %} open{% endif %}>
+      <summary>On this page</summary>
+      <ol>
+      {%- for item in page.extra.toc %}
+        <li{% if item[0] == 3 %} class="sub"{% endif %}><a href="#{{ item[1] }}">{{ item[2] }}</a></li>
+      {%- endfor %}
+      </ol>
+    </details>
+  </aside>
+  {% endif %}
+</div>
+<script src="{{ root | safe }}docs-nav.js" defer></script>
+{% else %}
 <nav class="crumbs" aria-label="Documentation">
   <a href="{{ docs | safe }}">Documentation</a> /
   <a href="{{ edition | safe }}">INN {{ version }}</a>
-  {% if page.extra.suffix %} / {{ page.title }}{% endif %}
   <a class="source" href="{{ repo | safe }}/{{ page.extra.source | safe }}">View source ↗</a>
 </nav>
 {% if version != latest %}
 <p class="notice">{% if version == "current" %}Development branch ({{ versions.current }}). These features may change before release.{% elif version == "stable" %}Maintenance branch ({{ versions.stable }}). Includes changes since the last release.{% else %}Archived documentation for INN {{ version }}.{% endif %}
-  {% if latest in page.extra.other %}
-  <a class="same-page" href="{{ release | safe }}{{ page.extra.suffix | safe }}">Latest release ({{ latest }})</a>
-  {% else %}
   <a href="{{ release | safe }}">Latest release ({{ latest }})</a>
-  {% endif %}
 </p>
 {% endif %}
 {% if page.extra.other %}
 <details class="editions"><summary>Other versions</summary>
-{% for ver in page.extra.other %}<a href="{{ docs | safe }}{{ ver }}/{{ page.extra.suffix | safe }}">{{ ver }}</a> {% endfor %}
+{% for ver in page.extra.other %}<a href="{{ docs | safe }}{{ ver }}/">{{ ver }}</a> {% endfor %}
 </details>
-{% if page.extra.suffix %}
-<p class="notice" id="missing-section" hidden>This edition has no matching section. Choose another edition under <b>Other versions</b> to look for it there.</p>
-<script src="{{ root | safe }}versions.js" defer></script>
 {% endif %}
-{% endif %}
-<h1>{{ page.title }}{% if not page.extra.suffix %} documentation{% endif %}</h1>
-{% if not page.extra.suffix %}
+<h1>{{ page.title }} documentation</h1>
 {% include "search.html" %}
 <p><a href="config/">Configuration reference</a> · <a href="{{ root | safe }}compare/?to={{ version }}">Compare configurations</a></p>
-{% endif %}
-<article class="{% if page.extra.suffix %}manual{% else %}catalogue{% endif %}">
-{% if "contrib/" in page.extra.suffix %}
-<p class="notice">This program is <a href="{{ edition | safe }}#contrib">contributed software</a>.
-The INN maintainers do not provide support for it.</p>
-{% endif %}
-{% if page.extra.suffix == "faq/" %}
-<p>This edition of <a href="https://www.eyrie.org/~eagle/faqs/inn.html">Russ Allbery’s INN 2.x FAQ</a>
-comes from the INN {{ version }} source tree. Some answers refer to older releases.
-For help today, see the <a href="{{ root | safe }}community/">community page</a>.</p>
-{% endif %}
-{% if page.extra.suffix == "config/" %}
-{% include "config.html" %}
-{% else %}
+<article class="catalogue">
 {{ load_data(path=page.extra.body, format="plain") | safe }}
-{% endif %}
 </article>
-<p><a href="#main">Back to top ↑</a></p>
+<p class="back-top"><a href="#main">Back to top ↑</a></p>
+{% endif %}
 {% endblock %}

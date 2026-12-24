@@ -422,7 +422,7 @@ sub configuration {
 }
 
 sub page {
-    my ($v, $key, $name, $body) = @_;
+    my ($v, $key, $name, $body, $toc) = @_;
     my $url = "docs/$v/" . ($key ? "$key/" : '');
     (my $id = $url) =~ s{/}{-}g;
     my $config = $key eq 'config';
@@ -440,6 +440,7 @@ sub page {
         ? "blob/$commit{$v}/$pages{$v}{$key}"
         : "tree/$commit{$v}",
     );
+    $meta{toc} = $toc if $toc && @$toc;
     my $md = "+++\ntemplate = \"manual.html\"\npath = \"$url\"\n";
     $md .= 'title = ' . $json->encode($name) . "\n";
     # Only dated announcements belong in Zola's project news feed.
@@ -454,7 +455,7 @@ sub page {
 
 sub edition {
     my ($v) = @_;
-    my (%lists, @search, @directives);
+    my (%lists, %nav_items, @search, @directives);
     for my $key (sort keys %{ $pages{$v} }) {
         my @topics;
         my $html = render($v, $key, \@topics);
@@ -464,7 +465,7 @@ sub edition {
         $section = 'contrib' if $key =~ m{^contrib/};
         my $link = qq{<a href="$key/">$name</a>};
         $lists{$section} .= "<li>$link</li>\n";
-
+        push @{ $nav_items{$section} }, [$name, "$key/"];
         if (@topics) {
             push @search, @topics;
         } else {
@@ -473,12 +474,13 @@ sub edition {
         }
         my @toc;
 
-        while ($html =~ m{<h2\b[^>]* id="([^"]+)"[^>]*>(.*?)</h2>}gs) {
-            my ($id, $title) = ($1, plain($2));
-            push @toc, qq{<a href="#$id">} . encode_entities($title) . '</a>';
+        while ($html =~ m{<h([23])\b[^>]* id="([^"]+)"[^>]*>(.*?)</h\1>}gs) {
+            my ($level, $id, $title) = ($1, $2, plain($3));
+            push @toc, [$level + 0, $id, $title];
             # NEWS is cumulative. Prefer released instructions to drafts
             # shared by both snapshot branches. List older steps first.
-            if ($key eq 'news'
+            if ($level == 2
+                && $key eq 'news'
                 && $title =~ /^Upgrading (?:from|to) /
                 && ($v eq $latest || $v eq 'stable' || $v eq 'current')
                 && !$included_upgrades{$title}++)
@@ -486,17 +488,9 @@ sub edition {
                 unshift @{ $upgrades{$v} }, { id => $id, title => $title };
             }
         }
-        if (@toc > 1) {
-            my $open = $key eq 'faq' ? ' open' : '';
-            $html
-              = qq{<details class="toc"$open><summary>Contents</summary>}
-              . join(' ', @toc)
-              . '</details>'
-              . $html;
-        }
         $html
           =~ s{(<dt id="([^"]+)">)(.*?)(</dt>)}{$1$3 <a class="anchor" href="#$2" aria-label="Permalink">#</a>$4}gs;
-        page($v, $key, $name, $html);
+        page($v, $key, $name, $html, @toc > 1 ? \@toc : undef);
     }
     my $index
       = "<h2>Guides and project files</h2><ul class=\"names\">$lists{guide}</ul>";
@@ -509,6 +503,22 @@ sub edition {
         $index .= qq{<h2 id="contrib">Contributed software</h2>}
           . qq{<ul class="names">$lists{contrib}</ul>};
     }
+    my @nav;
+    for my $entry (
+        ['8', 'Server administration (8)'],
+        ['5', 'Configuration (5)'],
+        ['1', 'User commands (1)'],
+        ['guide', 'Guides and project files'],
+        ['3', 'Library functions (3)'],
+        ['3pm', 'Perl modules (3pm)'],
+        ['3z', 'DBZ library (3z)'],
+        ['contrib', 'Contributed software'],
+    ) {
+        my ($sec, $label) = @$entry;
+        next unless $nav_items{$sec};
+        push @nav, { id => $sec, title => $label, items => $nav_items{$sec} };
+    }
+    write_file("data/html/nav-$v.json", $json->encode(\@nav));
     page(
         $v, 'config', 'Configuration reference',
         configuration($v, \@directives),
