@@ -44,7 +44,7 @@
   </script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#{% if page and page.extra.suffix %}manual-content{% else %}main{% endif %}">Skip to content</a>
 <header class="masthead">
   <a class="wordmark" href="{{ root | safe }}"><img src="{{ root | safe }}inn.svg" width="57" height="57" alt="">InterNetNews</a>
   <nav aria-label="Main">
