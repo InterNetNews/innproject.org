@@ -1,0 +1,15 @@
+:root {
+    color-scheme: dark;
+    --paper: #14202c;
+    --rail-bg: #192634;
+    --ink: #e4e9ef;
+    --navy: #eef2f6;
+    --muted: #b5c1ca;
+    --rule: #536578;
+    --accent: #ffab9e;
+    --link: #9ecbfa;
+    --wash: #213244;
+    --target-bg: #3e3415;
+    --target-ink: #fff2be;
+}
+.intro img { background: #fffefa; border-radius: 3px }
