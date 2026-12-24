@@ -15,7 +15,6 @@
     --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
 }
 * { box-sizing: border-box }
-html { scroll-behavior: smooth }
 body {
     margin: auto;
     max-width: 72rem;
@@ -30,16 +29,12 @@ body {
 }
 main { flex: 1 0 auto }
 
-/* Full-width mode: auto-enabled on 4K/wide displays (or flipped via header switch),
-   and always enabled on manuals/catalogues unless user explicitly chose centered */
-:root[data-width="wide"] body,
-body:has(.manual-layout, .catalogue) {
-    max-width: none;
-    width: 100%;
-    padding: 0 clamp(1.25rem, 2.8vw, 3.75rem);
-}
-:root:not([data-width="wide"]) body:has(.manual-layout, .catalogue) {
-    max-width: 96rem;
+/* Give manuals room for both sidebars. */
+@media screen {
+    body:has(.manual-layout, .catalogue) {
+        max-width: 112rem;
+        padding-inline: clamp(1rem, 2.8vw, 2.75rem);
+    }
 }
 
 a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: .15em }
@@ -53,26 +48,23 @@ a:hover, summary:hover { color: var(--accent); text-decoration: underline }
     align-items: center;
 }
 .masthead, footer, .intro, .resources { justify-content: space-between }
-.masthead { padding: 1.25rem 0; border-bottom: 4px double var(--navy); gap: 1rem }
+.masthead { padding: 1.25rem 0; border-bottom: 4px double var(--navy); flex-wrap: wrap; gap: .55rem 1rem }
 .wordmark { gap: .55rem; font-size: 2.12rem; font-weight: bold; letter-spacing: -.045em }
 .wordmark, .masthead nav a { color: var(--navy); text-decoration: none }
 .wordmark:hover { text-decoration: none }
 nav { gap: .4rem 1.55rem; flex-wrap: wrap }
 .masthead nav a { font-size: 1.1rem; font-weight: bold }
 .masthead nav a:hover, .masthead nav [aria-current] { color: var(--accent); text-decoration: underline }
-.width-flip {
-    background: var(--wash);
-    color: var(--muted);
+.theme { color: var(--muted); font: .9rem var(--mono) }
+.theme select {
+    background: var(--paper);
+    color: var(--ink);
     border: 1px solid var(--rule);
     border-radius: 3px;
-    padding: .22rem .55rem;
-    font: 600 .8rem var(--mono);
+    padding: .25rem;
+    font: inherit;
     cursor: pointer;
 }
-.width-flip[hidden] { display: none }
-.width-flip:hover { color: var(--accent); border-color: var(--accent) }
-.width-flip[aria-pressed="true"] { color: var(--navy); border-color: var(--navy) }
-
 footer { border-top: 4px double var(--navy); margin-top: 2.25rem; padding: 1.25rem 0 2.25rem; gap: .8rem; flex-wrap: wrap; color: var(--muted); font-size: .98rem }
 footer nav { gap: .45rem 1rem }
 footer b { color: var(--navy) }
@@ -82,11 +74,10 @@ h2 { margin: 1.7rem 0 .9rem; font-size: 1.65rem }
 p { margin: .75em 0 }
 ul, ol { padding-left: 1.35em }
 
-.intro { padding: 1.8rem 0 2rem; gap: 1.5rem clamp(1.5rem, 4vw, 5rem) }
-.intro > div { flex: 1; max-width: 56rem }
-.intro img { width: clamp(18rem, 34%, 30rem); height: auto; flex-shrink: 0 }
-.intro h1 { font-size: clamp(2.4rem, 3.8vw, 3.55rem); margin: 0 0 .95rem; letter-spacing: -.04em }
-.intro p { font-size: 1.33rem; line-height: 1.48; max-width: 36em; margin: 0 }
+.intro { padding: 1.8rem 0 2rem; gap: 1.2rem }
+.intro img { width: 40%; height: auto }
+.intro h1 { font-size: clamp(2.4rem, 4.35vw, 3.55rem); margin: 0 0 .95rem; letter-spacing: -.04em }
+.intro p { font-size: 1.33rem; line-height: 1.48; max-width: 28em; margin: 0 }
 .actions { gap: .7rem 1.6rem; margin-top: 1.65rem; flex-wrap: wrap }
 .button {
     display: inline-flex;
@@ -116,16 +107,12 @@ ul, ol { padding-left: 1.35em }
 time { padding-top: .21rem; color: var(--accent); font: .95rem/1.4 var(--mono) }
 .resources { margin-top: 1.7rem; flex-wrap: wrap; gap: .7rem 1rem }
 .prose { max-width: 48rem; margin-inline: auto; overflow-wrap: anywhere }
-:root[data-width="wide"] .prose { max-width: 64rem }
-:root[data-width="wide"] .prose p,
-:root[data-width="wide"] .prose li { max-width: 72ch }
 .flow { margin: 1rem 0; padding: 1rem 0 .8rem; border-block: 1px solid var(--rule) }
-.flow svg { display: block; width: 100%; max-width: 48rem; margin: 0 auto; color: var(--ink); stroke: currentColor; stroke-width: .8; fill: none; font: 10pt "Times New Roman", Times, serif }
+.flow svg { display: block; width: 100%; color: var(--ink); stroke: currentColor; stroke-width: .8; fill: none; font: 10pt "Times New Roman", Times, serif }
 .flow text, .flow polygon { fill: currentColor; stroke: none }
 .flow .daemon { font: bold 10pt "Courier New", Courier, monospace }
 .flow a { color: inherit; cursor: pointer }
 .flow rect, .flow ellipse { fill: var(--paper) }
-.flow rect[stroke-dasharray] { fill: none; stroke: var(--muted) }
 .flow a:hover, .flow a:focus { color: var(--accent) }
 .flow a:is(:hover, :focus) :is(rect, ellipse) { fill: var(--wash); stroke-width: 1.6 }
 .flow text a, .flow a > text:only-child { text-decoration: underline }
@@ -405,7 +392,6 @@ form [role=status]:not(:empty) { margin-top: .6rem }
 
 @media (max-width: 61rem) {
     body { padding: 0 1.5rem }
-    .masthead { flex-wrap: wrap; gap: .55rem }
     .news li { grid-template-columns: 1fr; gap: 0 }
     .intro p { font-size: 1.17rem }
 }
@@ -416,7 +402,6 @@ form [role=status]:not(:empty) { margin-top: .6rem }
     .wordmark img { width: 45px; height: auto }
     nav { gap: .25rem .85rem }
     .masthead nav a { font-size: 1rem }
-    #width-flip { display: none !important }
     .intro, .columns { display: block; padding: 1.5rem 0 }
     .intro img { display: block; width: min(74%, 18rem); margin: 1.3rem auto 0 }
     .intro h1 { font-size: clamp(1.9rem, 8vw, 2.6rem) }
@@ -436,173 +421,23 @@ form [role=status]:not(:empty) { margin-top: .6rem }
     .flow text:has(+ text) { transform: translateY(-1px) }
     .flow text + text { transform: translateY(4px) }
 }
-@media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-        color-scheme: dark;
-        --paper: #14202c;
-        --rail-bg: #192634;
-        --ink: #e4e9ef;
-        --navy: #eef2f6;
-        --muted: #b5c1ca;
-        --rule: #536578;
-        --accent: #ffab9e;
-        --link: #9ecbfa;
-        --wash: #213244;
-        --target-bg: #3e3415;
-        --target-ink: #fff2be;
-    }
-    :root:not([data-theme="light"]) .intro img { background: #fffefa; border-radius: 3px }
-}
-:root[data-theme="dark"] {
-    color-scheme: dark;
-    --paper: #14202c;
-    --rail-bg: #192634;
-    --ink: #e4e9ef;
-    --navy: #eef2f6;
-    --muted: #b5c1ca;
-    --rule: #536578;
-    --accent: #ffab9e;
-    --link: #9ecbfa;
-    --wash: #213244;
-    --target-bg: #3e3415;
-    --target-ink: #fff2be;
-}
-:root[data-theme="dark"] .intro img { background: #fffefa; border-radius: 3px }
-
-/* === ALTERNATE COLOR PALETTES (WCAG AA/AAA + deuteranopia/tritanopia checked) === */
-/* Graphite: neutral paper & charcoal, zero blue wall */
-:root[data-palette="graphite"] {
-    --paper: #fdfdfc;
-    --rail-bg: #f3f3f1;
-    --ink: #1c1e21;
-    --navy: #1f2328;
-    --link: #1d4f8a;
-    --muted: #525860;
-    --rule: #cfd4da;
-    --accent: #9b2e1b;
-    --wash: #eceef0;
-    --target-bg: #fff1b5;
-    --target-ink: #1c1e21;
-}
-@media (prefers-color-scheme: dark) {
-    :root[data-palette="graphite"]:not([data-theme="light"]) {
-        --paper: #15171a;
-        --rail-bg: #1c1f24;
-        --ink: #e6e8eb;
-        --navy: #f2f4f7;
-        --link: #7db8ff;
-        --muted: #9ea6b2;
-        --rule: #3a4048;
-        --accent: #f09a7e;
-        --wash: #232830;
-        --target-bg: #3e3415;
-        --target-ink: #fff2be;
-    }
-}
-:root[data-palette="graphite"][data-theme="dark"] {
-    --paper: #15171a;
-    --rail-bg: #1c1f24;
-    --ink: #e6e8eb;
-    --navy: #f2f4f7;
-    --link: #7db8ff;
-    --muted: #9ea6b2;
-    --rule: #3a4048;
-    --accent: #f09a7e;
-    --wash: #232830;
-    --target-bg: #3e3415;
-    --target-ink: #fff2be;
-}
-
-/* Sepia: warm ivory paper / espresso & amber-ochre (zero blue) */
-:root[data-palette="sepia"] {
-    --paper: #faf7f0;
-    --rail-bg: #f1ece1;
-    --ink: #231f1b;
-    --navy: #2c2520;
-    --link: #8a3b12;
-    --muted: #5a5248;
-    --rule: #cfc7b8;
-    --accent: #a83610;
-    --wash: #ebe4d6;
-    --target-bg: #fde8a6;
-    --target-ink: #231f1b;
-}
-@media (prefers-color-scheme: dark) {
-    :root[data-palette="sepia"]:not([data-theme="light"]) {
-        --paper: #191714;
-        --rail-bg: #211e1a;
-        --ink: #eae4da;
-        --navy: #f5efe6;
-        --link: #e8a85c;
-        --muted: #b0a79a;
-        --rule: #474038;
-        --accent: #ffbe73;
-        --wash: #2b2722;
-        --target-bg: #4a3b19;
-        --target-ink: #fff2cc;
-    }
-}
-:root[data-palette="sepia"][data-theme="dark"] {
-    --paper: #191714;
-    --rail-bg: #211e1a;
-    --ink: #eae4da;
-    --navy: #f5efe6;
-    --link: #e8a85c;
-    --muted: #b0a79a;
-    --rule: #474038;
-    --accent: #ffbe73;
-    --wash: #2b2722;
-    --target-bg: #4a3b19;
-    --target-ink: #fff2cc;
-}
-
-/* Pine: crisp paper / charcoal-pine & sage + warm rust */
-:root[data-palette="pine"] {
-    --paper: #fcfdfb;
-    --rail-bg: #f2f5f2;
-    --ink: #1b241f;
-    --navy: #1c4430;
-    --link: #165a48;
-    --muted: #4b5951;
-    --rule: #c5d1c8;
-    --accent: #9c361a;
-    --wash: #e8efe9;
-    --target-bg: #fff1b5;
-    --target-ink: #1b241f;
-}
-@media (prefers-color-scheme: dark) {
-    :root[data-palette="pine"]:not([data-theme="light"]) {
-        --paper: #121714;
-        --rail-bg: #181f1b;
-        --ink: #e3ece6;
-        --navy: #eef6f0;
-        --link: #7fd1b9;
-        --muted: #9db0a4;
-        --rule: #36473d;
-        --accent: #f0a070;
-        --wash: #202a24;
-        --target-bg: #3e3515;
-        --target-ink: #fff2be;
-    }
-}
-:root[data-palette="pine"][data-theme="dark"] {
-    --paper: #121714;
-    --rail-bg: #181f1b;
-    --ink: #e3ece6;
-    --navy: #eef6f0;
-    --link: #7fd1b9;
-    --muted: #9db0a4;
-    --rule: #36473d;
-    --accent: #f0a070;
-    --wash: #202a24;
-    --target-bg: #3e3515;
-    --target-ink: #fff2be;
-}
 @media print {
     body { display: block; min-height: 0; font-size: 11pt; padding: 0; max-width: none; background: white; color: black }
     .masthead nav, footer, form, details, .anchor, .skip, .source, .manual-nav, .manual-toc, .back-top { display: none }
     .manual-layout, .manual-layout.has-toc { display: block }
-    a, h1, h2, h3 { color: black }
+    :root {
+        color-scheme: light;
+        --paper: white;
+        --rail-bg: white;
+        --wash: white;
+        --navy: black;
+        --ink: black;
+        --muted: black;
+        --link: black;
+        --accent: black;
+        --target-bg: transparent;
+        --target-ink: black;
+    }
     pre { white-space: pre-wrap }
     h2, h3, dt { break-after: avoid }
 }
