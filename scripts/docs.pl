@@ -315,11 +315,16 @@ sub render {
     }
 
     # Leave examples and existing links alone when linking plain text.
-    $html
-      =~ s{(?:<pre\b.*?</pre>|<code\b.*?</code>|<a\b.*?</a>|<[^>]+>)(*SKIP)(*F)|(?<![\w.-])([\w.-]+\([1358](?:pm|z)?\))}{
+    # Match the full Perl module name so a suffix cannot link on its own.
+    my $name = qr/[\w.-]+(?:::[\w.-]+)*/;
+    $html =~ s{
+        (?: <pre\b.*?</pre> | <code\b.*?</code> | <a\b.*?</a> | <[^>]+> )
+        (*SKIP)(*F)
+      | (?<![\w.:-]) ($name\([1358](?:pm|z)?\))
+    }{
         my $url = $man_url->($1);
         defined $url ? qq{<a href="$url">$1</a>} : $1
-    }gse;
+    }gsex;
     return $html;
 }
 
