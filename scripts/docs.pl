@@ -320,7 +320,7 @@ sub render {
     $html =~ s{
         (?: <pre\b.*?</pre> | <code\b.*?</code> | <a\b.*?</a> | <[^>]+> )
         (*SKIP)(*F)
-      | (?<![\w.:-]) ($name\([1358](?:pm|z)?\))
+      | (?<![\w.-]) (?<!::) ($name\([1358](?:pm|z)?\))
     }{
         my $url = $man_url->($1);
         defined $url ? qq{<a href="$url">$1</a>} : $1
