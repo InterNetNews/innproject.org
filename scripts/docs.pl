@@ -10,7 +10,21 @@ use File::Temp qw(tempfile);
 use HTML::Entities qw(encode_entities decode_entities);
 use IPC::Open2;
 use JSON::PP;
-use Pod::Simple::XHTML;
+
+package INN::Pod {
+    use parent 'Pod::Simple::XHTML';
+
+    # The default man page resolver uses an external site and drops the
+    # section. For INN manuals, generate the same fragment as a local POD link.
+    sub resolve_man_page_link {
+        my ($self, $to, $section) = @_;
+        my $url = $self->{inn_man_url}->($to);
+        return $self->SUPER::resolve_man_page_link($to, $section)
+          unless defined $url;
+        return $url unless defined $section;
+        return $url . $self->resolve_pod_page_link(undef, $section);
+    }
+}
 
 my ($repo, $remote) = @ARGV;
 die "Usage: $0 INN_CHECKOUT REMOTE\n" unless defined $remote;
@@ -235,6 +249,18 @@ sub render {
     my ($v, $key, $search) = @_;
     my $path = $pages{$v}{$key};
     my $bytes = blob($v, $path);
+
+    # Resolve both explicit POD links and plain references in this edition.
+    my $prefix = $key =~ m{^man/} ? '../' : '../man/';
+    $prefix = '../../man/' if $key =~ m{^contrib/};
+    my $man_url = sub {
+        my ($page) = @_;
+        $page =~ s/\((\w+)\)$/.$1/ or return;
+        $page =~ s/::/__/g;
+        return unless exists $pages{$v}{"man/$page"};
+        return "$prefix$page/";
+    };
+
     my $html = '';
     if ($path eq 'doc/FAQ') {
         $html = render_faq($v, $bytes, $search);
@@ -251,13 +277,12 @@ sub render {
         }
         $html =~ s{<table class="(?:head|foot)">.*?</table>}{}gs;
     } elsif ($path =~ /\.(?:pod|in|pm)$/ || $key =~ m{^contrib/}) {
-        # Older thdexpire POD sends FILES to MetaCPAN and manual references
-        # to an external site. Use the local section and this edition's pages.
+        # Older thdexpire POD sends FILES to MetaCPAN.
         if ($key eq 'contrib/thdexpire') {
             $bytes =~ s{L<FILES>}{L<"FILES">}g;
-            $bytes =~ s{L<([\w.-]+\([158]\))>}{$1}g;
         }
-        my $pod = Pod::Simple::XHTML->new;
+        my $pod = INN::Pod->new;
+        $pod->{inn_man_url} = $man_url;
         $pod->html_header('');
         $pod->html_footer('');
         $pod->html_h_level(2);
@@ -289,13 +314,11 @@ sub render {
           =~ s{href="#(Changes-to-Python-Authentication[^"]+)"}{href="../hook-python/#\U$1\E"}g;
     }
 
-    # INN generally spells man references as plain text. Only link pages
-    # present in this edition, and leave examples and existing links alone.
-    my $prefix = $key =~ m{^man/} ? '../' : '../man/';
-    $prefix = '../../man/' if $key =~ m{^contrib/};
+    # Leave examples and existing links alone when linking plain text.
     $html
-      =~ s{(?:<pre\b.*?</pre>|<code\b.*?</code>|<a\b.*?</a>|<[^>]+>)(*SKIP)(*F)|(?<![\w.-])([\w.-]+)\(([1358](?:pm|z)?)\)}{
-        exists $pages{$v}{"man/$1.$2"} ? qq{<a href="$prefix$1.$2/">$1($2)</a>} : "$1($2)"
+      =~ s{(?:<pre\b.*?</pre>|<code\b.*?</code>|<a\b.*?</a>|<[^>]+>)(*SKIP)(*F)|(?<![\w.-])([\w.-]+\([1358](?:pm|z)?\))}{
+        my $url = $man_url->($1);
+        defined $url ? qq{<a href="$url">$1</a>} : $1
     }gse;
     return $html;
 }
